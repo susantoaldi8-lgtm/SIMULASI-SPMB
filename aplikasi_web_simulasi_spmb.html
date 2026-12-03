@@ -1,0 +1,2226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMULASI SPMB — Evaluasi &amp; Simulasi Skor SPMB Jawa Barat</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --crimson-dark: #7f1d1d;
+            --crimson-main: #be123c;
+            --gold-accent: #d97706;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(225, 29, 72, 0.08), transparent 42%),
+                radial-gradient(circle at top right, rgba(217, 119, 6, 0.08), transparent 38%),
+                #f8fafc;
+            color: #0f172a;
+        }
+
+        .font-display {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        }
+
+        .hero-crimson {
+            background: linear-gradient(135deg, #4c0519 0%, #881337 52%, #be123c 100%);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.08);
+        }
+
+        .elegant-input {
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+
+        .elegant-input:focus {
+            border-color: #e11d48;
+            box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.12);
+            background-color: #ffffff;
+        }
+
+        .stepper-pill.active {
+            background: linear-gradient(135deg, #881337, #e11d48);
+            color: #ffffff;
+            box-shadow: 0 8px 20px -6px rgba(190, 18, 60, 0.45);
+        }
+
+        .stepper-pill.completed {
+            background: #fff1f2;
+            color: #9f1239;
+            border-color: #fecdd3;
+        }
+
+        .certificate-sheet {
+            background:
+                linear-gradient(180deg, rgba(255, 251, 235, 0.55) 0%, rgba(255, 255, 255, 0.98) 22%, rgba(255, 255, 255, 0.98) 100%);
+            border: 2px solid #881337;
+            box-shadow: inset 0 0 0 5px rgba(217, 119, 6, 0.22), 0 24px 60px -18px rgba(76, 5, 25, 0.25);
+        }
+
+        /* Aturan cetak khusus agar sertifikat selalu muat dalam 1 halaman penuh */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 8mm;
+            }
+            html, body {
+                width: 100%;
+                height: auto;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                overflow: visible !important;
+            }
+            body * {
+                visibility: hidden;
+            }
+            #certificate-modal-content, #certificate-modal-content * {
+                visibility: visible;
+            }
+            #certificate-modal {
+                position: fixed !important;
+                inset: 0 !important;
+                width: 100vw !important;
+                height: 100vh !important;
+                max-height: 100vh !important;
+                background: #ffffff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                overflow: hidden !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+            }
+            #certificate-modal-content {
+                position: relative !important;
+                box-shadow: none !important;
+                border: 1.5px solid #881337 !important;
+                border-radius: 14px !important;
+                max-width: 100% !important;
+                width: 100% !important;
+                max-height: 100% !important;
+                margin: 0 !important;
+                padding: 10px 14px !important;
+                overflow: hidden !important;
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+            #certificate-modal-content > div {
+                margin-top: 0 !important;
+                margin-bottom: 6px !important;
+            }
+            #cert-body {
+                font-size: 10px !important;
+                line-height: 1.22 !important;
+            }
+            #cert-body .cert-card-pad {
+                padding: 6px 8px !important;
+            }
+            #cert-body .cert-item-pad {
+                padding: 4px 7px !important;
+            }
+            #cert-body .cert-score-val {
+                font-size: 13px !important;
+            }
+            #cert-body .cert-list-gap {
+                gap: 3px !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-2xl hero-crimson flex items-center justify-center text-white font-display font-extrabold text-base shadow-md shrink-0">
+                    SP
+                </div>
+                <div class="min-w-0">
+                    <div class="font-display font-extrabold text-sm sm:text-base text-slate-900 truncate">
+                        SIMULASI SPMB
+                    </div>
+                    <div class="text-[11px] font-medium text-slate-500 truncate">
+                        Kota Bandung • Kab. Bandung • Kab. Sumedang • SPMB Jabar
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="resetQuizToStart()" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 border border-slate-200 transition">
+                    Kuesioner Baru
+                </button>
+                <button type="button" onclick="openAdminModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-950 hover:bg-rose-900 text-amber-200 shadow-sm transition">
+                    <span>Data Admin</span>
+                    <span id="admin-lock-badge" class="px-1.5 py-0.5 rounded-md bg-rose-800/80 text-[10px] text-amber-100">Terkunci</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+        <!-- Hero Banner -->
+        <section class="hero-crimson rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+            <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-amber-400/10 blur-2xl pointer-events-none"></div>
+            <div class="absolute -left-12 -bottom-16 w-64 h-64 rounded-full bg-rose-400/15 blur-2xl pointer-events-none"></div>
+
+            <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <div class="lg:col-span-8 space-y-3">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-amber-200 text-[11px] font-bold tracking-wide uppercase">
+                        SIMULASI SPMB • Evaluasi Peluang &amp; Simulasi Skor Akhir Jawa Barat
+                    </div>
+                    <h1 class="font-display text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+                        SIMULASI SPMB: Pemetaan Peluang Masuk SMAN &amp; Skor Akhir
+                    </h1>
+                    <p class="text-rose-100/90 text-xs sm:text-sm leading-relaxed max-w-2xl">
+                        Lengkapi identitas siswa serta nomor HP siswa &amp; orang tua, pilih 4 SMAN tujuan, masukkan nilai Rapor Semester 1–5 dan TKA, lalu dapatkan analisis peluang masuk, 4 rekomendasi utama, dan sertifikat siap cetak.
+                    </p>
+                </div>
+
+                <div class="lg:col-span-4 grid grid-cols-2 gap-3 text-left">
+                    <div class="rounded-2xl bg-white/10 border border-white/15 p-3.5">
+                        <div class="text-[11px] text-rose-200 font-semibold">SMA Reguler</div>
+                        <div class="font-display text-lg font-extrabold text-white mt-0.5">50% : 50%</div>
+                        <div class="text-[10px] text-rose-100/80 mt-0.5">Total Rapor S1–S5 &amp; TKA</div>
+                    </div>
+                    <div class="rounded-2xl bg-white/10 border border-white/15 p-3.5">
+                        <div class="text-[11px] text-amber-200 font-semibold">SMA Maung</div>
+                        <div class="font-display text-lg font-extrabold text-white mt-0.5">40% : 60%</div>
+                        <div class="text-[10px] text-rose-100/80 mt-0.5">SMAN 3 &amp; SMAN 5 Bandung</div>
+                    </div>
+                    <div class="col-span-2 rounded-2xl bg-black/20 border border-white/10 p-3 flex items-center justify-between gap-2">
+                        <div>
+                            <div class="text-[10px] uppercase tracking-wider text-amber-200 font-bold">Database Aktif</div>
+                            <div id="hero-school-count" class="font-display text-sm font-extrabold text-white">61 SMAN Terdaftar</div>
+                        </div>
+                        <button type="button" onclick="syncFromGoogleSheet()" class="px-2.5 py-1 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 text-[11px] font-bold transition">
+                            Sinkron Sheet
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Toast / Inline Message Banner -->
+        <div id="app-notice" class="hidden rounded-2xl border px-4 py-3 text-xs sm:text-sm font-semibold flex items-center justify-between gap-3">
+            <span id="app-notice-text"></span>
+            <button type="button" onclick="hideNotice()" class="text-xs font-extrabold opacity-70 hover:opacity-100 px-2 py-1">✕</button>
+        </div>
+
+        <!-- Stepper Navigation -->
+        <div class="grid grid-cols-3 gap-2 sm:gap-3">
+            <button type="button" id="step-btn-1" onclick="goToStep(1)" class="stepper-pill active rounded-2xl border border-slate-200 px-3 sm:px-4 py-3 text-left transition flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-xl bg-white/20 flex items-center justify-center font-display font-extrabold text-xs shrink-0">A</span>
+                <div class="min-w-0">
+                    <div class="font-display text-xs sm:text-sm font-extrabold truncate">Identitas &amp; SMAN</div>
+                    <div class="text-[10px] opacity-80 hidden sm:block truncate">Data siswa, HP &amp; 4 pilihan</div>
+                </div>
+            </button>
+
+            <button type="button" id="step-btn-2" onclick="goToStep(2)" class="stepper-pill rounded-2xl border border-slate-200 bg-white px-3 sm:px-4 py-3 text-left transition flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center font-display font-extrabold text-xs shrink-0">B</span>
+                <div class="min-w-0">
+                    <div class="font-display text-xs sm:text-sm font-extrabold truncate">Nilai &amp; Simulasi</div>
+                    <div class="text-[10px] text-slate-500 hidden sm:block truncate">Rapor S1–S5 &amp; nilai TKA</div>
+                </div>
+            </button>
+
+            <button type="button" id="step-btn-3" onclick="goToStep(3)" class="stepper-pill rounded-2xl border border-slate-200 bg-white px-3 sm:px-4 py-3 text-left transition flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center font-display font-extrabold text-xs shrink-0">C</span>
+                <div class="min-w-0">
+                    <div class="font-display text-xs sm:text-sm font-extrabold truncate">Hasil &amp; Sertifikat</div>
+                    <div class="text-[10px] text-slate-500 hidden sm:block truncate">Evaluasi &amp; rekomendasi</div>
+                </div>
+            </button>
+        </div>
+
+        <!-- Questionnaire Form -->
+        <form id="questionnaire-form" onsubmit="handleQuizSubmit(event)" class="space-y-6">
+            <!-- BAGIAN A: IDENTITAS SISWA & SMAN TUJUAN -->
+            <section id="section-a" class="glass-card rounded-3xl p-5 sm:p-8 space-y-6">
+                <div class="border-b border-slate-100 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-rose-700">Bagian A</span>
+                        <h2 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900">
+                            Identitas Siswa, Kontak &amp; 4 Pilihan SMAN
+                        </h2>
+                    </div>
+                    <span class="text-xs text-slate-500 font-medium">Wajib diisi lengkap sebelum lanjut</span>
+                </div>
+
+                <!-- Sub-bagian A1: Data Diri & Kontak Siswa / Orang Tua -->
+                <div class="rounded-2xl bg-slate-50/90 border border-slate-200/80 p-4 sm:p-6 space-y-4">
+                    <div class="font-display text-sm font-extrabold text-slate-800 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-rose-600"></span>
+                        1. Data Diri Siswa &amp; Nomor Kontak (WhatsApp)
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="student-name" class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap Siswa *</label>
+                            <input type="text" id="student-name" required placeholder="Contoh: Nabila Putri Maharani" class="elegant-input w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none">
+                        </div>
+
+                        <div>
+                            <label for="school-origin" class="block text-xs font-bold text-slate-700 mb-1">Asal Sekolah (SMP / MTs) *</label>
+                            <input type="text" id="school-origin" required placeholder="Contoh: SMPN 2 Bandung" class="elegant-input w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none">
+                        </div>
+
+                        <div>
+                            <label for="student-phone" class="block text-xs font-bold text-slate-700 mb-1">Nomor HP Siswa (WhatsApp) *</label>
+                            <input type="tel" id="student-phone" required placeholder="Contoh: 081234567890" class="elegant-input w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none">
+                        </div>
+
+                        <div>
+                            <label for="parent-phone" class="block text-xs font-bold text-slate-700 mb-1">Nomor HP Orang Tua / Wali (WhatsApp) *</label>
+                            <input type="tel" id="parent-phone" required placeholder="Contoh: 081298765432" class="elegant-input w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sub-bagian A2: Wilayah & 4 Pilihan SMAN -->
+                <div class="rounded-2xl bg-slate-50/90 border border-slate-200/80 p-4 sm:p-6 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <div class="font-display text-sm font-extrabold text-slate-800 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-amber-600"></span>
+                            2. Wilayah &amp; 4 Pilihan SMAN Tujuan
+                        </div>
+
+                        <div class="w-full sm:w-72">
+                            <label for="area-filter" class="sr-only">Filter Wilayah SMAN</label>
+                            <select id="area-filter" onchange="handleAreaFilterChange()" class="area-filter-select elegant-input w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-800 outline-none">
+                                <option value="ALL" data-area-all="true">Semua Wilayah (61 SMAN)</option>
+                                <option value="Kota Bandung" data-area-name="Kota Bandung">Kota Bandung</option>
+                                <option value="Kab. Bandung" data-area-name="Kab. Bandung">Kabupaten Bandung</option>
+                                <option value="Kab. Sumedang" data-area-name="Kab. Sumedang">Kabupaten Sumedang</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="rounded-2xl bg-white border border-slate-200 p-3.5 space-y-2">
+                            <label for="choice-1" class="block text-xs font-extrabold text-rose-900">Pilihan SMAN ke-1 (Prioritas Utama)</label>
+                            <input type="text" id="search-choice-1" oninput="filterChoiceSelect(1, this.value)" placeholder="Ketik nama SMAN pilihan 1..." class="elegant-input w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs outline-none">
+                            <select id="choice-1" onchange="updateLivePreview()" class="elegant-input w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60 text-xs sm:text-sm font-semibold text-slate-800 outline-none"></select>
+                            <p id="quota-info-choice-1" class="text-[11px] text-slate-500 font-medium"></p>
+                        </div>
+
+                        <div class="rounded-2xl bg-white border border-slate-200 p-3.5 space-y-2">
+                            <label for="choice-2" class="block text-xs font-extrabold text-rose-900">Pilihan SMAN ke-2</label>
+                            <input type="text" id="search-choice-2" oninput="filterChoiceSelect(2, this.value)" placeholder="Ketik nama SMAN pilihan 2..." class="elegant-input w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs outline-none">
+                            <select id="choice-2" onchange="updateLivePreview()" class="elegant-input w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60 text-xs sm:text-sm font-semibold text-slate-800 outline-none"></select>
+                            <p id="quota-info-choice-2" class="text-[11px] text-slate-500 font-medium"></p>
+                        </div>
+
+                        <div class="rounded-2xl bg-white border border-slate-200 p-3.5 space-y-2">
+                            <label for="choice-3" class="block text-xs font-extrabold text-slate-800">Pilihan SMAN ke-3</label>
+                            <input type="text" id="search-choice-3" oninput="filterChoiceSelect(3, this.value)" placeholder="Ketik nama SMAN pilihan 3..." class="elegant-input w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs outline-none">
+                            <select id="choice-3" onchange="updateLivePreview()" class="elegant-input w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60 text-xs sm:text-sm font-semibold text-slate-800 outline-none"></select>
+                            <p id="quota-info-choice-3" class="text-[11px] text-slate-500 font-medium"></p>
+                        </div>
+
+                        <div class="rounded-2xl bg-white border border-slate-200 p-3.5 space-y-2">
+                            <label for="choice-4" class="block text-xs font-extrabold text-slate-800">Pilihan SMAN ke-4 (Alternatif Aman)</label>
+                            <input type="text" id="search-choice-4" oninput="filterChoiceSelect(4, this.value)" placeholder="Ketik nama SMAN pilihan 4..." class="elegant-input w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs outline-none">
+                            <select id="choice-4" onchange="updateLivePreview()" class="elegant-input w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60 text-xs sm:text-sm font-semibold text-slate-800 outline-none"></select>
+                            <p id="quota-info-choice-4" class="text-[11px] text-slate-500 font-medium"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end pt-2">
+                    <button type="button" onclick="goToStep(2)" class="px-6 py-3 rounded-2xl hero-crimson hover:opacity-95 text-white font-display text-sm font-extrabold shadow-lg transition flex items-center gap-2">
+                        <span>Lanjut ke Bagian B: Nilai &amp; Simulasi</span>
+                        <span>→</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- BAGIAN B: NILAI RAPOR, TKA & SIMULASI SKOR AKHIR -->
+            <section id="section-b" class="hidden glass-card rounded-3xl p-5 sm:p-8 space-y-6">
+                <div class="border-b border-slate-100 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-rose-700">Bagian B</span>
+                        <h2 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900">
+                            Input Nilai Rapor S1–S5, TKA &amp; Simulasi Skor
+                        </h2>
+                    </div>
+                    <button type="button" onclick="fillSimulationExample()" class="px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-extrabold transition self-start sm:self-auto">
+                        Isi Angka Contoh Simulasi
+                    </button>
+                </div>
+
+                <!-- Panduan Contoh Simulasi -->
+                <div class="rounded-2xl bg-rose-50/70 border border-rose-200/80 p-4 sm:p-5 space-y-2.5 text-xs sm:text-sm text-slate-700">
+                    <div class="font-display font-extrabold text-rose-950 text-sm">Contoh Simulasi Perhitungan Skor Akhir</div>
+                    <p class="text-xs text-slate-600">
+                        Misalkan seorang siswa memiliki data nilai Rapor Semester 1–5 (85, 86, 88, 87, 89 → <strong>Total = 435</strong>) dan nilai TKA Bahasa Indonesia (80) &amp; Matematika (76 → <strong>Total = 156</strong>):
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 text-xs">
+                        <div class="rounded-xl bg-white border border-rose-100 p-3">
+                            <span class="text-slate-500 block">Skor Rapor (50% × 435)</span>
+                            <strong class="font-display text-base text-slate-900">217,50</strong>
+                        </div>
+                        <div class="rounded-xl bg-white border border-rose-100 p-3">
+                            <span class="text-slate-500 block">Skor TKA (50% × 156)</span>
+                            <strong class="font-display text-base text-slate-900">78,00</strong>
+                        </div>
+                        <div class="rounded-xl bg-rose-900 text-white p-3">
+                            <span class="text-rose-200 block">Skor Akhir Reguler (217,50 + 78,00)</span>
+                            <strong class="font-display text-base text-amber-300">295,50</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Kolom Kiri: Input Rapor & TKA -->
+                    <div class="lg:col-span-8 space-y-5">
+                        <div class="rounded-2xl bg-slate-50/90 border border-slate-200 p-4 sm:p-5 space-y-3">
+                            <div class="font-display text-sm font-extrabold text-slate-900">
+                                1. Nilai Rata-Rata Rapor Semester 1–5 (Skala 0–100)
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                                <div>
+                                    <label for="rapor-s1" class="block text-[11px] font-bold text-slate-600 mb-1">Sem 1</label>
+                                    <input type="number" step="0.01" min="0" max="100" id="rapor-s1" value="85" oninput="updateLivePreview()" class="elegant-input w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-bold outline-none">
+                                </div>
+                                <div>
+                                    <label for="rapor-s2" class="block text-[11px] font-bold text-slate-600 mb-1">Sem 2</label>
+                                    <input type="number" step="0.01" min="0" max="100" id="rapor-s2" value="86" oninput="updateLivePreview()" class="elegant-input w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-bold outline-none">
+                                </div>
+                                <div>
+                                    <label for="rapor-s3" class="block text-[11px] font-bold text-slate-600 mb-1">Sem 3</label>
+                                    <input type="number" step="0.01" min="0" max="100" id="rapor-s3" value="88" oninput="updateLivePreview()" class="elegant-input w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-bold outline-none">
+                                </div>
+                                <div>
+                                    <label for="rapor-s4" class="block text-[11px] font-bold text-slate-600 mb-1">Sem 4</label>
+                                    <input type="number" step="0.01" min="0" max="100" id="rapor-s4" value="87" oninput="updateLivePreview()" class="elegant-input w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-bold outline-none">
+                                </div>
+                                <div class="col-span-2 sm:col-span-1">
+                                    <label for="rapor-s5" class="block text-[11px] font-bold text-slate-600 mb-1">Sem 5</label>
+                                    <input type="number" step="0.01" min="0" max="100" id="rapor-s5" value="89" oninput="updateLivePreview()" class="elegant-input w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-bold outline-none">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="rounded-2xl bg-slate-50/90 border border-slate-200 p-4 sm:p-5 space-y-3">
+                            <div class="font-display text-sm font-extrabold text-slate-900">
+                                2. Nilai Tes Kemampuan Akademik / TKA (Skala 0–100)
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="tka-indo" class="block text-xs font-bold text-slate-700 mb-1">Bahasa Indonesia</label>
+                                    <input type="number" step="0.01" min="0" max="100" id="tka-indo" value="80" oninput="updateLivePreview()" class="elegant-input w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-bold outline-none">
+                                </div>
+                                <div>
+                                    <label for="tka-math" class="block text-xs font-bold text-slate-700 mb-1">Matematika</label>
+                                    <input type="number" step="0.01" min="0" max="100" id="tka-math" value="76" oninput="updateLivePreview()" class="elegant-input w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-bold outline-none">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kolom Kanan: Live Score Preview -->
+                    <div class="lg:col-span-4 rounded-2xl bg-slate-900 text-white p-5 space-y-4 flex flex-col justify-between">
+                        <div class="space-y-3">
+                            <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
+                                Pratinjau Skor Langsung
+                            </div>
+                            <div class="space-y-2 text-xs">
+                                <div class="flex justify-between py-1.5 border-b border-white/10">
+                                    <span class="text-slate-300">Total Rapor (S1–S5)</span>
+                                    <strong id="live-total-rapor" class="font-display text-sm text-white">435,00</strong>
+                                </div>
+                                <div class="flex justify-between py-1.5 border-b border-white/10">
+                                    <span class="text-slate-300">Total TKA (B.Indo + Mat)</span>
+                                    <strong id="live-total-tka" class="font-display text-sm text-white">156,00</strong>
+                                </div>
+                                <div class="flex justify-between py-1.5 border-b border-white/10">
+                                    <span class="text-slate-300">Skor Reguler (50:50)</span>
+                                    <strong id="live-score-reguler" class="font-display text-base text-amber-300">295,50</strong>
+                                </div>
+                                <div class="flex justify-between py-1.5">
+                                    <span class="text-slate-300">Skor Maung (40:60)</span>
+                                    <strong id="live-score-maung" class="font-display text-base text-rose-300">267,60</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="rounded-xl bg-white/10 p-3 text-[11px] text-rose-100 leading-relaxed">
+                            Skor dihitung otomatis saat Anda mengetik angka. Klik <strong>Hitung &amp; Lihat Hasil</strong> untuk analisis lengkap dan sertifikat.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                    <button type="button" onclick="goToStep(1)" class="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-display text-xs sm:text-sm font-extrabold transition">
+                        ← Kembali ke Bagian A
+                    </button>
+                    <button type="submit" class="px-6 py-3 rounded-2xl hero-crimson hover:opacity-95 text-white font-display text-sm font-extrabold shadow-lg transition">
+                        Hitung &amp; Lihat Hasil Evaluasi →
+                    </button>
+                </div>
+            </section>
+
+            <!-- BAGIAN C: HASIL EVALUASI, REKOMENDASI & SERTIFIKAT -->
+            <section id="section-c" class="hidden space-y-6">
+                <div id="result-placeholder" class="glass-card rounded-3xl p-8 text-center space-y-3">
+                    <div class="font-display text-lg font-extrabold text-slate-900">Belum Ada Hasil Evaluasi</div>
+                    <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">
+                        Lengkapi identitas pada Bagian A dan nilai Rapor/TKA pada Bagian B, lalu tekan tombol <strong>Hitung &amp; Lihat Hasil Evaluasi</strong>.
+                    </p>
+                    <button type="button" onclick="goToStep(2)" class="px-5 py-2.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-extrabold transition">
+                        Buka Bagian B
+                    </button>
+                </div>
+
+                <div id="result-content" class="hidden space-y-6">
+                    <!-- Ringkasan Siswa & Skor -->
+                    <div class="glass-card rounded-3xl p-5 sm:p-7 space-y-5">
+                        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-100 pb-4">
+                            <div>
+                                <span class="text-[11px] font-extrabold uppercase tracking-wider text-rose-700">Bagian C • Laporan Hasil</span>
+                                <h2 id="res-student-name" class="font-display text-2xl font-extrabold text-slate-900">Nama Siswa</h2>
+                                <p id="res-student-meta" class="text-xs sm:text-sm text-slate-500 mt-0.5"></p>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" onclick="openCertificateModal()" class="px-4 py-2.5 rounded-xl hero-crimson hover:opacity-95 text-white text-xs font-extrabold shadow transition">
+                                    Cetak / Lihat Sertifikat
+                                </button>
+                                <button type="button" onclick="resetQuizToStart()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition">
+                                    Isi Siswa Baru
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="res-score-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+
+                        <div id="res-parent-summary" class="rounded-2xl bg-amber-50/80 border border-amber-200/80 p-4 text-xs sm:text-sm text-amber-950 leading-relaxed"></div>
+                    </div>
+
+                    <!-- 4 Rekomendasi SMAN Utama -->
+                    <div class="glass-card rounded-3xl p-5 sm:p-7 space-y-4">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-700">Rekomendasi SMAN Utama</span>
+                                <h3 class="font-display text-lg sm:text-xl font-extrabold text-slate-900">4 SMAN Rekomendasi dengan Peluang Terbaik</h3>
+                            </div>
+                        </div>
+                        <div id="res-recommendations" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                    </div>
+
+                    <!-- Evaluasi 4 Pilihan SMAN -->
+                    <div class="glass-card rounded-3xl p-5 sm:p-7 space-y-4">
+                        <div>
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-rose-700">Analisis Pilihan</span>
+                            <h3 class="font-display text-lg sm:text-xl font-extrabold text-slate-900">Evaluasi Peluang 4 SMAN Pilihan Anda</h3>
+                        </div>
+                        <div id="res-choices-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                    </div>
+                </div>
+            </section>
+        </form>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200/80 bg-white/80 py-5 px-4 sm:px-6 text-center text-xs text-slate-500">
+        SIMULASI SPMB • Simulasi &amp; Pemetaan Peluang SPMB Jawa Barat (Kota Bandung, Kab. Bandung &amp; Kab. Sumedang).
+    </footer>
+
+    <!-- CERTIFICATE MODAL -->
+    <div id="certificate-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto flex items-center justify-center">
+        <div id="certificate-modal-content" class="certificate-sheet rounded-3xl max-w-4xl w-full p-5 sm:p-9 space-y-6 my-auto">
+            <div class="flex items-start justify-between gap-4 border-b-2 border-amber-500/30 pb-4">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl hero-crimson text-amber-200 font-display font-extrabold text-base flex items-center justify-center shadow-md shrink-0 border border-amber-300/40">
+                        SP
+                    </div>
+                    <div>
+                        <div class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-amber-700">Piagam &amp; Sertifikat SIMULASI SPMB</div>
+                        <h3 class="font-display text-xl sm:text-2xl font-extrabold text-rose-950 mt-0.5 leading-snug">
+                            Evaluasi Peluang Masuk SMAN — SIMULASI SPMB
+                        </h3>
+                        <p class="text-[11px] sm:text-xs text-slate-600">
+                            SIMULASI SPMB • Pemetaan SPMB Kota Bandung, Kab. Bandung &amp; Kab. Sumedang
+                        </p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeCertificateModal()" class="no-print px-3.5 py-2 rounded-xl bg-white hover:bg-rose-50 border border-slate-200 text-slate-700 text-xs font-extrabold transition shrink-0">
+                    Tutup ✕
+                </button>
+            </div>
+
+            <div id="cert-body" class="space-y-5 text-xs sm:text-sm"></div>
+
+            <div class="no-print flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-amber-500/25">
+                <span class="text-[11px] text-slate-500">
+                    Gunakan <strong>Simpan sebagai PDF</strong> pada dialog cetak perangkat Anda untuk menyimpan arsip.
+                </span>
+                <div class="flex flex-wrap gap-2.5">
+                    <button type="button" onclick="closeCertificateModal()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 text-xs font-extrabold transition">
+                        Kembali
+                    </button>
+                    <button type="button" id="print-certificate-btn" onclick="triggerCertificatePrint()" class="px-5 py-2.5 rounded-xl hero-crimson hover:opacity-95 text-amber-100 text-xs font-extrabold shadow-lg transition flex items-center gap-2 cursor-pointer">
+                        <span>🖨️</span>
+                        <span>Cetak / Simpan PDF</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN MODAL -->
+    <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm p-4 sm:p-6 overflow-y-auto flex items-center justify-center">
+        <div class="bg-slate-50 rounded-3xl max-w-5xl w-full p-5 sm:p-7 shadow-2xl border border-slate-200 space-y-6 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between gap-3 border-b border-slate-200 pb-4">
+                <div>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-rose-700">Panel Pengelola</span>
+                    <h3 class="font-display text-xl font-extrabold text-slate-900">Data Admin &amp; Sinkronisasi Spreadsheet</h3>
+                </div>
+                <button type="button" onclick="closeAdminModal()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold">
+                    Tutup ✕
+                </button>
+            </div>
+
+            <!-- Admin Login View -->
+            <div id="admin-login-view" class="max-w-md mx-auto bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-sm">
+                <div class="space-y-1">
+                    <h4 class="font-display text-lg font-extrabold text-slate-900">Masuk ke Data Admin</h4>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        Clue: Nama kecamatan di Bandung Timur diikuti angka <strong class="text-slate-800">176</strong>.
+                    </p>
+                </div>
+
+                <form onsubmit="submitAdminLogin(event)" class="space-y-3.5">
+                    <div>
+                        <label for="admin-password-input" class="block text-xs font-bold text-slate-700 mb-1">Kata Sandi Admin</label>
+                        <div class="flex gap-2">
+                            <input type="password" id="admin-password-input" required placeholder="Masukkan kata sandi..." class="elegant-input flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none">
+                            <button type="button" onclick="toggleAdminPasswordVisibility()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+                                Lihat
+                            </button>
+                        </div>
+                    </div>
+
+                    <p id="admin-login-error" class="hidden text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+
+                    <div class="flex items-center justify-between gap-2 pt-1">
+                        <button type="button" onclick="resetAdminPasswordToDefault()" class="text-[11px] font-bold text-slate-500 hover:text-rose-700 underline">
+                            Reset sandi bawaan
+                        </button>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl hero-crimson hover:opacity-95 text-white text-xs font-extrabold shadow">
+                            Buka Panel Admin
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Admin Dashboard View -->
+            <div id="admin-dashboard-view" class="hidden space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-slate-200 p-4">
+                    <div class="text-xs text-slate-600">
+                        <strong class="text-slate-900">Aturan Perhitungan:</strong> SMA Reguler (<strong>50% Rapor + 50% TKA</strong>) • SMA Maung khusus SMAN 3 &amp; SMAN 5 Bandung (<strong>40% Rapor + 60% TKA</strong>).
+                    </div>
+                    <button type="button" onclick="lockAdminSession()" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold">
+                        Kunci Sesi
+                    </button>
+                </div>
+
+                <!-- Sheet Sync & Import Box -->
+                <div class="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="gsheet-url-input" class="block text-xs font-bold text-slate-700 mb-1">URL Google Spreadsheet</label>
+                            <input type="url" id="gsheet-url-input" onchange="saveSpreadsheetUrl(this.value)" class="elegant-input w-full px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none">
+                        </div>
+                        <div>
+                            <label for="apps-script-url-input" class="block text-xs font-bold text-slate-700 mb-1">URL Google Apps Script Web App (/exec)</label>
+                            <input type="url" id="apps-script-url-input" onchange="saveAppsScriptUrl(this.value)" class="elegant-input w-full px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" id="sync-gsheet-btn" onclick="syncFromGoogleSheet()" class="px-4 py-2 rounded-xl hero-crimson hover:opacity-95 text-white text-xs font-extrabold shadow transition">
+                                Sinkronkan Sekarang (Sheet 1 &amp; Rekap Siswa SPMB)
+                            </button>
+                            <button type="button" onclick="restoreDefaultSchools()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition">
+                                Pulihkan 61 SMAN Bawaan
+                            </button>
+                        </div>
+                        <p id="gsheet-sync-status" class="text-[11px] font-semibold text-rose-800"></p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+                        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
+                            <div class="font-display text-xs font-extrabold text-slate-900">1. Impor / Paste Sheet 1 (Skor Minimal)</div>
+                            <textarea id="paste-sheet1-input" rows="4" placeholder="SMAN 3 Bandung&#9;290.00&#9;60&#9;360" class="elegant-input w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-mono outline-none"></textarea>
+                            <div class="flex items-center justify-between gap-2">
+                                <span id="paste-sheet1-status" class="text-[11px] text-slate-500">Kol. A: Sekolah, Kol. B: Skor</span>
+                                <button type="button" onclick="applyPastedSheet1()" class="px-3 py-1.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-extrabold">
+                                    Terapkan Sheet 1
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
+                            <div class="font-display text-xs font-extrabold text-slate-900">2. Impor / Ekspor Data Siswa</div>
+                            <textarea id="paste-sheet2-input" rows="4" placeholder="Nama Siswa&#9;Asal SMP&#9;HP Siswa&#9;HP Ortu&#9;Skor Reguler&#9;Skor Maung&#9;Rekomendasi" class="elegant-input w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-mono outline-none"></textarea>
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span id="paste-sheet2-status" class="text-[11px] text-slate-500">Impor / salin data siswa</span>
+                                <div class="flex gap-1.5">
+                                    <button type="button" onclick="applyPastedSheet2()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-extrabold">
+                                        Impor Siswa
+                                    </button>
+                                    <button type="button" onclick="copyStudentsForSheet2()" class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-[11px] font-extrabold">
+                                        Salin Tab
+                                    </button>
+                                    <button type="button" onclick="exportStudentsCsv()" class="px-2.5 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-950 text-[11px] font-extrabold">
+                                        CSV
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- School Minimum Score Manager -->
+                <div class="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <div>
+                            <h4 class="font-display text-base font-extrabold text-slate-900">Pengaturan Skor Minimal SMAN (Sheet 1)</h4>
+                            <p class="text-xs text-slate-500">Ubah skor minimal per sekolah atau hapus sekolah yang tidak terdaftar di Sheet 1.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <select id="admin-area-filter" onchange="renderAdminPanel()" class="area-filter-select elegant-input px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold outline-none">
+                                <option value="ALL" data-area-all="true">Semua Wilayah (61 SMAN)</option>
+                                <option value="Kota Bandung" data-area-name="Kota Bandung">Kota Bandung</option>
+                                <option value="Kab. Bandung" data-area-name="Kab. Bandung">Kabupaten Bandung</option>
+                                <option value="Kab. Sumedang" data-area-name="Kab. Sumedang">Kabupaten Sumedang</option>
+                            </select>
+                            <input type="text" id="admin-school-search" oninput="renderAdminPanel()" placeholder="Cari nama SMAN..." class="elegant-input px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none">
+                        </div>
+                    </div>
+
+                    <div id="admin-school-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-96 overflow-y-auto pr-1"></div>
+                </div>
+
+                <!-- Student Database Table -->
+                <div class="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <div>
+                            <h4 class="font-display text-base font-extrabold text-slate-900">Data Siswa yang Menguji (Rekap Siswa SPMB)</h4>
+                            <p id="admin-student-count" class="text-xs text-slate-500">0 data siswa tersimpan</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <input type="text" id="admin-student-search" oninput="renderAdminPanel()" placeholder="Cari nama, SMP, atau no. HP..." class="elegant-input px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none">
+                            <button type="button" onclick="clearAllStudents()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-extrabold">
+                                Hapus Semua Siswa
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-xl border border-slate-200">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead class="bg-slate-100 text-slate-700 font-bold">
+                                <tr>
+                                    <th class="p-3">Siswa &amp; Asal SMP</th>
+                                    <th class="p-3">HP Siswa / Ortu</th>
+                                    <th class="p-3">Skor Rapor (S1–S5)</th>
+                                    <th class="p-3">Skor TKA</th>
+                                    <th class="p-3">Skor Reguler</th>
+                                    <th class="p-3">Skor Maung</th>
+                                    <th class="p-3">Rekomendasi Utama</th>
+                                    <th class="p-3 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-student-tbody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =====================================================================
+        // KONFIGURASI & STORAGE KEYS
+        // =====================================================================
+        const DEFAULT_SPREADSHEET_URL = 'https://docs.google.com/spreadsheets/d/179VHukEbnZlDiho2LDp5xznwe-wtunD7orkr-PVXrBg/edit?usp=sharing';
+        const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwvXm9Nar0ex-SZHx3cfOOEP3JCXcaZf3R9f3LDR6YJnfB3vWju2uo9Vt2EsllET2xQ/exec';
+        const STORAGE_SCHOOLS_KEY = 'cakrawala_sman_bandung_raya_schools_v3';
+        const STORAGE_STUDENTS_KEY = 'cakrawala_sman_bandung_raya_students_v3';
+        const STORAGE_SHEET_URL_KEY = 'cakrawala_sman_bandung_raya_sheet_url_v3';
+        const STORAGE_APPS_SCRIPT_URL_KEY = 'cakrawala_sman_bandung_raya_apps_script_url_v3';
+        const STORAGE_ADMIN_PASS_KEY = 'cakrawala_sman_bandung_raya_admin_pass_v3';
+        const DEFAULT_ADMIN_PASSWORD = 'cibiru176';
+
+        // =====================================================================
+        // DATA AWAL SMAN KOTA BANDUNG, KAB. BANDUNG & KAB. SUMEDANG (61 SMAN)
+        // =====================================================================
+        const INITIAL_SMAN_DATA = [
+            { id: 'sman-3-bdg', name: 'SMAN 3 Bandung', area: 'Kota Bandung', type: 'MAUNG', passingScore: 290.00, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-5-bdg', name: 'SMAN 5 Bandung', area: 'Kota Bandung', type: 'MAUNG', passingScore: 288.40, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-2-bdg', name: 'SMAN 2 Bandung', area: 'Kota Bandung', type: 'REGULER', passingScore: 286.80, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-1-bdg', name: 'SMAN 1 Bandung', area: 'Kota Bandung', type: 'REGULER', passingScore: 285.50, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-8-bdg', name: 'SMAN 8 Bandung', area: 'Kota Bandung', type: 'REGULER', passingScore: 284.60, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-4-bdg', name: 'SMAN 4 Bandung', area: 'Kota Bandung', type: 'REGULER', passingScore: 279.20, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-6-bdg', name: 'SMAN 6 Bandung', area: 'Kota Bandung', type: 'REGULER', passingScore: 278.50, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-7-bdg', name: 'SMAN 7 Bandung', area: 'Kota Bandung', type: 'REGULER', passingScore: 277.80, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-9-bdg', name: 'SMAN 9 Bandung', area: 'Kota Bandung', type: 'REGULER', passingScore: 277.10, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-10-bdg', name: 'SMAN 10 Bandung', area: 'Kota Bandung', type: 'REGULER', passingScore: 276.40, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-11-bdg', name: 'SMAN 11 Bandung', area: 'Kota Bandung', type: 'REGULER', passingScore: 276.90, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-12-bdg', name: 'SMAN 12 Bandung', area: 'Kota Bandung', type: 'REGULER', passingScore: 275.80, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-13-bdg', name: 'SMAN 13 Bandung', area: 'Kota Bandung', type: 'REGULER', passingScore: 275.20, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-14-bdg', name: 'SMAN 14 Bandung', area: 'Kota Bandung', type: 'REGULER', passingScore: 274.70, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-15-bdg', name: 'SMAN 15 Bandung', area: 'Kota Bandung', type: 'REGULER', passingScore: 276.10, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-16-bdg', name: 'SMAN 16 Bandung', area: 'Kota Bandung', type: 'REGULER', passingScore: 274.30, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-17-bdg', name: 'SMAN 17 Bandung', area: 'Kota Bandung', type: 'REGULER', passingScore: 273.80, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-18-bdg', name: 'SMAN 18 Bandung', area: 'Kota Bandung', type: 'REGULER', passingScore: 273.20, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-19-bdg', name: 'SMAN 19 Bandung', area: 'Kota Bandung', type: 'REGULER', passingScore: 274.90, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-20-bdg', name: 'SMAN 20 Bandung', area: 'Kota Bandung', type: 'REGULER', passingScore: 275.50, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-21-bdg', name: 'SMAN 21 Bandung', area: 'Kota Bandung', type: 'REGULER', passingScore: 273.60, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-22-bdg', name: 'SMAN 22 Bandung', area: 'Kota Bandung', type: 'REGULER', passingScore: 274.10, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-23-bdg', name: 'SMAN 23 Bandung', area: 'Kota Bandung', type: 'REGULER', passingScore: 273.90, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-24-bdg', name: 'SMAN 24 Bandung', area: 'Kota Bandung', type: 'REGULER', passingScore: 281.20, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-25-bdg', name: 'SMAN 25 Bandung', area: 'Kota Bandung', type: 'REGULER', passingScore: 273.40, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-26-bdg', name: 'SMAN 26 Bandung', area: 'Kota Bandung', type: 'REGULER', passingScore: 272.90, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-27-bdg', name: 'SMAN 27 Bandung', area: 'Kota Bandung', type: 'REGULER', passingScore: 272.50, prestasiQuota: '-', totalQuota: '-' },
+
+            { id: 'sman-1-soreang', name: 'SMAN 1 Soreang', area: 'Kab. Bandung', type: 'REGULER', passingScore: 280.80, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-1-baleendah', name: 'SMAN 1 Baleendah', area: 'Kab. Bandung', type: 'REGULER', passingScore: 280.40, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-1-margahayu', name: 'SMAN 1 Margahayu', area: 'Kab. Bandung', type: 'REGULER', passingScore: 277.60, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-1-cileunyi', name: 'SMAN 1 Cileunyi', area: 'Kab. Bandung', type: 'REGULER', passingScore: 276.50, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-1-banjaran', name: 'SMAN 1 Banjaran', area: 'Kab. Bandung', type: 'REGULER', passingScore: 275.40, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-1-ciparay', name: 'SMAN 1 Ciparay', area: 'Kab. Bandung', type: 'REGULER', passingScore: 274.20, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-1-majalaya', name: 'SMAN 1 Majalaya', area: 'Kab. Bandung', type: 'REGULER', passingScore: 274.80, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-2-majalaya', name: 'SMAN 2 Majalaya', area: 'Kab. Bandung', type: 'REGULER', passingScore: 272.10, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-1-rancaekek', name: 'SMAN 1 Rancaekek', area: 'Kab. Bandung', type: 'REGULER', passingScore: 275.10, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-1-bojongsoang', name: 'SMAN 1 Bojongsoang', area: 'Kab. Bandung', type: 'REGULER', passingScore: 274.60, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-1-dayeuhkolot', name: 'SMAN 1 Dayeuhkolot', area: 'Kab. Bandung', type: 'REGULER', passingScore: 273.70, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-1-katapang', name: 'SMAN 1 Katapang', area: 'Kab. Bandung', type: 'REGULER', passingScore: 274.50, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-1-margaasih', name: 'SMAN 1 Margaasih', area: 'Kab. Bandung', type: 'REGULER', passingScore: 275.90, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-1-pangalengan', name: 'SMAN 1 Pangalengan', area: 'Kab. Bandung', type: 'REGULER', passingScore: 272.40, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-1-ciwidey', name: 'SMAN 1 Ciwidey', area: 'Kab. Bandung', type: 'REGULER', passingScore: 271.80, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-1-cicalengka', name: 'SMAN 1 Cicalengka', area: 'Kab. Bandung', type: 'REGULER', passingScore: 273.30, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-1-cikancung', name: 'SMAN 1 Cikancung', area: 'Kab. Bandung', type: 'REGULER', passingScore: 271.50, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-1-kertasari', name: 'SMAN 1 Kertasari', area: 'Kab. Bandung', type: 'REGULER', passingScore: 269.80, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-1-nagreg', name: 'SMAN 1 Nagreg', area: 'Kab. Bandung', type: 'REGULER', passingScore: 271.20, prestasiQuota: '-', totalQuota: '-' },
+
+            { id: 'sman-1-sumedang', name: 'SMAN 1 Sumedang', area: 'Kab. Sumedang', type: 'REGULER', passingScore: 280.50, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-2-sumedang', name: 'SMAN 2 Sumedang', area: 'Kab. Sumedang', type: 'REGULER', passingScore: 276.20, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-3-sumedang', name: 'SMAN 3 Sumedang', area: 'Kab. Sumedang', type: 'REGULER', passingScore: 274.40, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-jatinangor', name: 'SMAN Jatinangor', area: 'Kab. Sumedang', type: 'REGULER', passingScore: 275.80, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-tanjungsari', name: 'SMAN Tanjungsari', area: 'Kab. Sumedang', type: 'REGULER', passingScore: 273.50, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-cimanggung', name: 'SMAN Cimanggung', area: 'Kab. Sumedang', type: 'REGULER', passingScore: 272.80, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-1-cimalaka', name: 'SMAN 1 Cimalaka', area: 'Kab. Sumedang', type: 'REGULER', passingScore: 272.20, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-2-cimalaka', name: 'SMAN 2 Cimalaka', area: 'Kab. Sumedang', type: 'REGULER', passingScore: 270.60, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-situraja', name: 'SMAN Situraja', area: 'Kab. Sumedang', type: 'REGULER', passingScore: 271.40, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-tomo', name: 'SMAN Tomo', area: 'Kab. Sumedang', type: 'REGULER', passingScore: 269.50, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-conggeang', name: 'SMAN Conggeang', area: 'Kab. Sumedang', type: 'REGULER', passingScore: 269.90, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-darmaraja', name: 'SMAN Darmaraja', area: 'Kab. Sumedang', type: 'REGULER', passingScore: 270.30, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-rancakalong', name: 'SMAN Rancakalong', area: 'Kab. Sumedang', type: 'REGULER', passingScore: 270.80, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-jatinunggal', name: 'SMAN Jatinunggal', area: 'Kab. Sumedang', type: 'REGULER', passingScore: 268.90, prestasiQuota: '-', totalQuota: '-' },
+            { id: 'sman-buahdua', name: 'SMAN Buahdua', area: 'Kab. Sumedang', type: 'REGULER', passingScore: 268.75, prestasiQuota: '-', totalQuota: '-' }
+        ];
+
+        // =====================================================================
+        // STATE APLIKASI
+        // =====================================================================
+        let smanDatabase = loadSmanDatabase();
+        let studentDatabase = loadStudentDatabase();
+        let currentStep = 1;
+        let lastEvaluation = null;
+        let isAdminUnlocked = false;
+
+        // =====================================================================
+        // UTILITAS FORMAT, PARSING & PENYIMPANAN
+        // =====================================================================
+        function showNotice(message, type = 'info') {
+            const box = document.getElementById('app-notice');
+            const textEl = document.getElementById('app-notice-text');
+            if (!box || !textEl) return;
+
+            box.className = 'rounded-2xl border px-4 py-3 text-xs sm:text-sm font-semibold flex items-center justify-between gap-3';
+            if (type === 'error') {
+                box.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+            } else if (type === 'success') {
+                box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+            } else {
+                box.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-950');
+            }
+            textEl.textContent = message;
+            box.classList.remove('hidden');
+        }
+
+        function hideNotice() {
+            const box = document.getElementById('app-notice');
+            if (box) box.classList.add('hidden');
+        }
+
+        function formatScore(num) {
+            const n = Number(num);
+            if (!Number.isFinite(n)) return '0,00';
+            return n.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function parseNumberFlexible(raw) {
+            try {
+                if (typeof raw === 'number') return Number.isFinite(raw) ? raw : NaN;
+                if (!raw) return NaN;
+                let s = String(raw).trim().replace(/[^\d.,-]/g, '');
+                if (!s) return NaN;
+
+                if (s.includes(',') && s.includes('.')) {
+                    if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+                        s = s.replace(/\./g, '').replace(',', '.');
+                    } else {
+                        s = s.replace(/,/g, '');
+                    }
+                } else if (s.includes(',')) {
+                    const parts = s.split(',');
+                    s = (parts.length === 2 && parts[1].length <= 3)
+                        ? parts[0].replace(/\./g, '') + '.' + parts[1]
+                        : s.replace(/,/g, '');
+                } else if (s.includes('.')) {
+                    const parts = s.split('.');
+                    if (parts.length > 2) {
+                        s = parts.slice(0, -1).join('') + '.' + parts[parts.length - 1];
+                    }
+                }
+                const parsed = parseFloat(s);
+                return Number.isFinite(parsed) ? parsed : NaN;
+            } catch (err) {
+                return NaN;
+            }
+        }
+
+        function normalizeSchoolKey(name) {
+            try {
+                return String(name || '')
+                    .toLowerCase()
+                    .replace(/\bsma\s*negeri\b/g, 'sman')
+                    .replace(/[^a-z0-9]/g, '');
+            } catch (err) {
+                return '';
+            }
+        }
+
+        function ensureSman5BandungIncluded(list) {
+            try {
+                return Array.isArray(list) ? list.slice() : [];
+            } catch (err) {
+                return [];
+            }
+        }
+
+        function loadSmanDatabase() {
+            try {
+                const raw = localStorage.getItem(STORAGE_SCHOOLS_KEY);
+                if (!raw) return ensureSman5BandungIncluded(INITIAL_SMAN_DATA);
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed)) {
+                    return ensureSman5BandungIncluded(INITIAL_SMAN_DATA);
+                }
+                return ensureSman5BandungIncluded(parsed);
+            } catch (err) {
+                return ensureSman5BandungIncluded(INITIAL_SMAN_DATA);
+            }
+        }
+
+        function saveSmanDatabase(list) {
+            try {
+                const safeList = ensureSman5BandungIncluded(list);
+                smanDatabase = safeList;
+                localStorage.setItem(STORAGE_SCHOOLS_KEY, JSON.stringify(safeList));
+                updateSchoolCountLabels();
+            } catch (err) {}
+        }
+
+        function updateSchoolCountLabels() {
+            try {
+                const total = smanDatabase.length;
+                const countEl = document.getElementById('hero-school-count');
+                if (countEl) countEl.textContent = `${total} SMAN Terdaftar`;
+
+                const areaCounts = {
+                    'Kota Bandung': smanDatabase.filter(s => s.area === 'Kota Bandung').length,
+                    'Kab. Bandung': smanDatabase.filter(s => s.area === 'Kab. Bandung').length,
+                    'Kab. Sumedang': smanDatabase.filter(s => s.area === 'Kab. Sumedang').length
+                };
+
+                document.querySelectorAll('.area-filter-select').forEach(selectEl => {
+                    Array.from(selectEl.options).forEach(opt => {
+                        if (opt.dataset.areaAll === 'true') {
+                            opt.textContent = `Semua Wilayah (${total} SMAN)`;
+                        } else if (opt.dataset.areaName) {
+                            const areaName = opt.dataset.areaName;
+                            const displayLabel = areaName === 'Kab. Bandung'
+                                ? 'Kabupaten Bandung'
+                                : (areaName === 'Kab. Sumedang' ? 'Kabupaten Sumedang' : areaName);
+                            const cnt = areaCounts[areaName] ?? 0;
+                            opt.textContent = cnt > 0 ? `${displayLabel} (${cnt} SMAN)` : displayLabel;
+                        }
+                    });
+                });
+            } catch (err) {}
+        }
+
+        function loadStudentDatabase() {
+            try {
+                const raw = localStorage.getItem(STORAGE_STUDENTS_KEY);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (err) {
+                return [];
+            }
+        }
+
+        function saveStudentDatabase(list) {
+            try {
+                studentDatabase = Array.isArray(list) ? list : [];
+                localStorage.setItem(STORAGE_STUDENTS_KEY, JSON.stringify(studentDatabase));
+            } catch (err) {}
+        }
+
+        function getStoredAppsScriptUrl() {
+            try {
+                return localStorage.getItem(STORAGE_APPS_SCRIPT_URL_KEY) || DEFAULT_APPS_SCRIPT_URL;
+            } catch (err) {
+                return DEFAULT_APPS_SCRIPT_URL;
+            }
+        }
+
+        function saveSpreadsheetUrl(url) {
+            try {
+                localStorage.setItem(STORAGE_SHEET_URL_KEY, String(url || '').trim());
+            } catch (err) {}
+        }
+
+        function saveAppsScriptUrl(url) {
+            try {
+                localStorage.setItem(STORAGE_APPS_SCRIPT_URL_KEY, String(url || '').trim());
+            } catch (err) {}
+        }
+
+        /**
+         * Mengirimkan rekap data siswa lengkap ke sheet baru ("Rekap Siswa SPMB")
+         * melalui Google Apps Script Web App.
+         */
+        async function submitStudentToGoogleSheet(record) {
+            const endpoint = getStoredAppsScriptUrl();
+            if (!endpoint) {
+                return { sent: false, reason: 'URL Apps Script belum diatur di Data Admin.' };
+            }
+
+            const payload = {
+                name: String(record?.name || '').trim(),
+                origin: String(record?.origin || '').trim(),
+                studentPhone: String(record?.studentPhone || '').trim(),
+                parentPhone: String(record?.parentPhone || '').trim(),
+                choice1: String(record?.choice1 || '-').trim(),
+                choice2: String(record?.choice2 || '-').trim(),
+                choice3: String(record?.choice3 || '-').trim(),
+                choice4: String(record?.choice4 || '-').trim(),
+                raporS1: Number(record?.raporS1) || 0,
+                raporS2: Number(record?.raporS2) || 0,
+                raporS3: Number(record?.raporS3) || 0,
+                raporS4: Number(record?.raporS4) || 0,
+                raporS5: Number(record?.raporS5) || 0,
+                totalRapor: Number(record?.totalRapor) || 0,
+                tkaIndo: Number(record?.tkaIndo) || 0,
+                tkaMath: Number(record?.tkaMath) || 0,
+                totalTka: Number(record?.totalTka) || 0,
+                scoreReguler: Number(record?.scoreReguler) || 0,
+                scoreMaung: Number(record?.scoreMaung) || 0,
+                recommendation: String(record?.recommendation || '-').trim(),
+                timestamp: String(record?.timestamp || new Date().toLocaleString('id-ID'))
+            };
+
+            try {
+                await fetch(endpoint, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                return { sent: true, mode: 'POST' };
+            } catch (postErr) {
+                return new Promise(resolve => {
+                    try {
+                        const cbName = 'spmb_append_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+                        const script = document.createElement('script');
+                        const sep = endpoint.includes('?') ? '&' : '?';
+                        const query = new URLSearchParams({
+                            action: 'appendStudent',
+                            name: payload.name,
+                            origin: payload.origin,
+                            studentPhone: payload.studentPhone,
+                            parentPhone: payload.parentPhone,
+                            choice1: payload.choice1,
+                            choice2: payload.choice2,
+                            choice3: payload.choice3,
+                            choice4: payload.choice4,
+                            raporS1: String(payload.raporS1),
+                            raporS2: String(payload.raporS2),
+                            raporS3: String(payload.raporS3),
+                            raporS4: String(payload.raporS4),
+                            raporS5: String(payload.raporS5),
+                            totalRapor: String(payload.totalRapor),
+                            tkaIndo: String(payload.tkaIndo),
+                            tkaMath: String(payload.tkaMath),
+                            totalTka: String(payload.totalTka),
+                            scoreReguler: String(payload.scoreReguler),
+                            scoreMaung: String(payload.scoreMaung),
+                            recommendation: payload.recommendation.slice(0, 300),
+                            timestamp: payload.timestamp,
+                            callback: cbName
+                        }).toString();
+                        script.src = `${endpoint}${sep}${query}`;
+
+                        const cleanup = () => {
+                            try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+                            if (script.parentNode) script.parentNode.removeChild(script);
+                        };
+
+                        const timer = setTimeout(() => {
+                            cleanup();
+                            resolve({ sent: true, mode: 'JSONP_TIMEOUT' });
+                        }, 6000);
+
+                        window[cbName] = function(res) {
+                            clearTimeout(timer);
+                            cleanup();
+                            resolve({ sent: Boolean(res && res.ok !== false), mode: 'JSONP' });
+                        };
+
+                        script.onerror = function() {
+                            clearTimeout(timer);
+                            cleanup();
+                            resolve({ sent: false, reason: postErr && postErr.message ? postErr.message : 'Gagal menghubungi Apps Script' });
+                        };
+
+                        document.body.appendChild(script);
+                    } catch (jsonpErr) {
+                        resolve({ sent: false, reason: jsonpErr && jsonpErr.message ? jsonpErr.message : 'Gagal mengirim ke sheet rekap' });
+                    }
+                });
+            }
+        }
+
+        function goToStep(stepNumber) {
+            const target = Math.max(1, Math.min(3, Number(stepNumber) || 1));
+            currentStep = target;
+
+            const secA = document.getElementById('section-a');
+            const secB = document.getElementById('section-b');
+            const secC = document.getElementById('section-c');
+            if (secA) secA.classList.toggle('hidden', target !== 1);
+            if (secB) secB.classList.toggle('hidden', target !== 2);
+            if (secC) secC.classList.toggle('hidden', target !== 3);
+
+            [1, 2, 3].forEach(idx => {
+                const btn = document.getElementById(`step-btn-${idx}`);
+                if (!btn) return;
+                btn.classList.remove('active', 'completed');
+                if (idx === target) {
+                    btn.classList.add('active');
+                } else if (idx < target) {
+                    btn.classList.add('completed');
+                }
+            });
+
+            if (target === 2) updateLivePreview();
+            if (target === 3) renderResultSection();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function getSelectedSchoolById(selectId) {
+            const sel = document.getElementById(selectId);
+            if (!sel || !sel.value) return null;
+            return smanDatabase.find(s => s.id === sel.value) || null;
+        }
+
+        function computeStudentScores() {
+            const s1 = parseNumberFlexible(document.getElementById('rapor-s1')?.value) || 0;
+            const s2 = parseNumberFlexible(document.getElementById('rapor-s2')?.value) || 0;
+            const s3 = parseNumberFlexible(document.getElementById('rapor-s3')?.value) || 0;
+            const s4 = parseNumberFlexible(document.getElementById('rapor-s4')?.value) || 0;
+            const s5 = parseNumberFlexible(document.getElementById('rapor-s5')?.value) || 0;
+            const tkaIndo = parseNumberFlexible(document.getElementById('tka-indo')?.value) || 0;
+            const tkaMath = parseNumberFlexible(document.getElementById('tka-math')?.value) || 0;
+
+            const totalRapor = Number((s1 + s2 + s3 + s4 + s5).toFixed(2));
+            const totalTka = Number((tkaIndo + tkaMath).toFixed(2));
+            const scoreReguler = Number(((0.5 * totalRapor) + (0.5 * totalTka)).toFixed(2));
+            const scoreMaung = Number(((0.4 * totalRapor) + (0.6 * totalTka)).toFixed(2));
+
+            return {
+                semesters: [s1, s2, s3, s4, s5],
+                tkaIndo,
+                tkaMath,
+                totalRapor,
+                totalTka,
+                scoreReguler,
+                scoreMaung
+            };
+        }
+
+        function updateLivePreview() {
+            try {
+                const scores = computeStudentScores();
+                const setText = (id, val) => {
+                    const el = document.getElementById(id);
+                    if (el) el.textContent = formatScore(val);
+                };
+                setText('live-total-rapor', scores.totalRapor);
+                setText('live-total-tka', scores.totalTka);
+                setText('live-score-reguler', scores.scoreReguler);
+                setText('live-score-maung', scores.scoreMaung);
+
+                for (let i = 1; i <= 4; i++) {
+                    const infoEl = document.getElementById(`quota-info-choice-${i}`);
+                    const school = getSelectedSchoolById(`choice-${i}`);
+                    if (!infoEl) continue;
+                    if (!school) {
+                        infoEl.textContent = 'Belum dipilih';
+                        continue;
+                    }
+                    const isMaung = school.type === 'MAUNG';
+                    const bobotLabel = isMaung ? 'Maung (40:60)' : 'Reguler (50:50)';
+                    const quotaLabel = isMaung
+                        ? 'Jalur Khusus SMA Maung'
+                        : `Prestasi: ${school.prestasiQuota || '-'} • Total SPMB: ${school.totalQuota || '-'}`;
+                    infoEl.textContent = `${school.area} • ${bobotLabel} • Skor Min: ${formatScore(school.passingScore)} • ${quotaLabel}`;
+                }
+            } catch (err) {}
+        }
+
+        function fillSimulationExample() {
+            const setVal = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.value = val;
+            };
+            setVal('rapor-s1', '85');
+            setVal('rapor-s2', '86');
+            setVal('rapor-s3', '88');
+            setVal('rapor-s4', '87');
+            setVal('rapor-s5', '89');
+            setVal('tka-indo', '80');
+            setVal('tka-math', '76');
+            updateLivePreview();
+            showNotice('Angka contoh simulasi (Rapor 85–89, TKA 80 & 76) telah diisikan.', 'info');
+        }
+
+        function getStudentScoreForSchool(school, scores) {
+            if (!school) return scores.scoreReguler;
+            return school.type === 'MAUNG' ? scores.scoreMaung : scores.scoreReguler;
+        }
+
+        function classifyOpportunity(studentScore, passingScore) {
+            const diff = Number((studentScore - passingScore).toFixed(2));
+            if (diff >= 6) {
+                return { label: 'Peluang Sangat Besar', badgeClass: 'bg-emerald-100 text-emerald-900 border-emerald-200', diff };
+            }
+            if (diff >= 0) {
+                return { label: 'Peluang Besar / Kompetitif', badgeClass: 'bg-sky-100 text-sky-900 border-sky-200', diff };
+            }
+            if (diff >= -5) {
+                return { label: 'Perlu Tingkatkan Nilai', badgeClass: 'bg-amber-100 text-amber-950 border-amber-200', diff };
+            }
+            return { label: 'Peluang Ketat', badgeClass: 'bg-rose-100 text-rose-900 border-rose-200', diff };
+        }
+
+        function buildRecommendedSchools(selectedSchools, scores) {
+            const hasKabBandungOrSumedang = selectedSchools.some(
+                s => s && (s.area === 'Kab. Bandung' || s.area === 'Kab. Sumedang')
+            );
+
+            const pool = smanDatabase.filter(school => {
+                if (hasKabBandungOrSumedang) {
+                    return school.area === 'Kab. Bandung' || school.area === 'Kab. Sumedang';
+                }
+                return school.area === 'Kota Bandung';
+            });
+
+            const ranked = pool.map(school => {
+                const studentScore = getStudentScoreForSchool(school, scores);
+                const opp = classifyOpportunity(studentScore, school.passingScore);
+                return {
+                    ...school,
+                    studentScore,
+                    diff: opp.diff,
+                    opportunityLabel: opp.label
+                };
+            });
+
+            ranked.sort((a, b) => {
+                if (b.diff !== a.diff) return b.diff - a.diff;
+                return b.studentScore - a.studentScore;
+            });
+
+            return ranked.slice(0, 4);
+        }
+
+        async function handleQuizSubmit(event) {
+            event.preventDefault();
+            hideNotice();
+
+            const name = String(document.getElementById('student-name')?.value || '').trim();
+            const origin = String(document.getElementById('school-origin')?.value || '').trim();
+            const studentPhone = String(document.getElementById('student-phone')?.value || '').trim();
+            const parentPhone = String(document.getElementById('parent-phone')?.value || '').trim();
+
+            if (!name || !origin || !studentPhone || !parentPhone) {
+                goToStep(1);
+                showNotice('Harap lengkapi Nama Siswa, Asal Sekolah, Nomor HP Siswa, dan Nomor HP Orang Tua.', 'error');
+                return;
+            }
+
+            const selectedChoices = [1, 2, 3, 4].map(i => getSelectedSchoolById(`choice-${i}`)).filter(Boolean);
+            const choiceNames = [1, 2, 3, 4].map(i => getSelectedSchoolById(`choice-${i}`)?.name || '-');
+            const scores = computeStudentScores();
+            const evaluatedChoices = [1, 2, 3, 4].map(idx => {
+                const school = getSelectedSchoolById(`choice-${idx}`);
+                if (!school) return null;
+                const studentScore = getStudentScoreForSchool(school, scores);
+                const opp = classifyOpportunity(studentScore, school.passingScore);
+                return {
+                    order: idx,
+                    school,
+                    studentScore,
+                    ...opp
+                };
+            }).filter(Boolean);
+
+            const recommendations = buildRecommendedSchools(selectedChoices, scores);
+            const mainRecText = recommendations.length > 0
+                ? recommendations.map((r, i) => `${i + 1}. ${r.name} (${r.area})`).join(' | ')
+                : '-';
+
+            const studentRecord = {
+                id: 'std-' + Date.now(),
+                name,
+                origin,
+                studentPhone,
+                parentPhone,
+                choice1: choiceNames[0],
+                choice2: choiceNames[1],
+                choice3: choiceNames[2],
+                choice4: choiceNames[3],
+                raporS1: scores.semesters[0],
+                raporS2: scores.semesters[1],
+                raporS3: scores.semesters[2],
+                raporS4: scores.semesters[3],
+                raporS5: scores.semesters[4],
+                totalRapor: scores.totalRapor,
+                tkaIndo: scores.tkaIndo,
+                tkaMath: scores.tkaMath,
+                totalTka: scores.totalTka,
+                scoreReguler: scores.scoreReguler,
+                scoreMaung: scores.scoreMaung,
+                recommendation: mainRecText,
+                timestamp: new Date().toLocaleString('id-ID')
+            };
+
+            const nextStudents = [studentRecord, ...studentDatabase];
+            saveStudentDatabase(nextStudents);
+
+            lastEvaluation = {
+                student: { name, origin, studentPhone, parentPhone },
+                scores,
+                evaluatedChoices,
+                recommendations,
+                timestamp: studentRecord.timestamp
+            };
+
+            goToStep(3);
+
+            const sheetRes = await submitStudentToGoogleSheet(studentRecord);
+            if (sheetRes && sheetRes.sent) {
+                showNotice('Evaluasi selesai & data siswa otomatis terekap ke Google Sheet (Rekap Siswa SPMB).', 'success');
+            } else {
+                showNotice('Evaluasi selesai & tersimpan lokal. Periksa koneksi / URL Apps Script untuk rekap otomatis ke Google Sheet.', 'info');
+            }
+        }
+
+        function renderResultSection() {
+            const placeholder = document.getElementById('result-placeholder');
+            const content = document.getElementById('result-content');
+            if (!lastEvaluation) {
+                if (placeholder) placeholder.classList.remove('hidden');
+                if (content) content.classList.add('hidden');
+                return;
+            }
+
+            if (placeholder) placeholder.classList.add('hidden');
+            if (content) content.classList.remove('hidden');
+
+            const { student, scores, evaluatedChoices, recommendations, timestamp } = lastEvaluation;
+            const nameEl = document.getElementById('res-student-name');
+            const metaEl = document.getElementById('res-student-meta');
+            if (nameEl) nameEl.textContent = student.name;
+            if (metaEl) {
+                metaEl.textContent = `Asal: ${student.origin} • HP Siswa: ${student.studentPhone} • HP Ortu: ${student.parentPhone} • ${timestamp}`;
+            }
+
+            const cardsEl = document.getElementById('res-score-cards');
+            if (cardsEl) {
+                cardsEl.innerHTML = `
+                    <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+                        <div class="text-[11px] font-bold text-slate-500">Total Rapor (S1–S5)</div>
+                        <div class="font-display text-xl font-extrabold text-slate-900 mt-1">${formatScore(scores.totalRapor)}</div>
+                    </div>
+                    <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+                        <div class="text-[11px] font-bold text-slate-500">Total TKA (B.Indo + Mat)</div>
+                        <div class="font-display text-xl font-extrabold text-slate-900 mt-1">${formatScore(scores.totalTka)}</div>
+                    </div>
+                    <div class="rounded-2xl bg-rose-50/80 border border-rose-200 p-4">
+                        <div class="text-[11px] font-bold text-rose-800">Skor SMA Reguler (50:50)</div>
+                        <div class="font-display text-xl font-extrabold text-rose-950 mt-1">${formatScore(scores.scoreReguler)}</div>
+                    </div>
+                    <div class="rounded-2xl bg-amber-50/80 border border-amber-200 p-4">
+                        <div class="text-[11px] font-bold text-amber-800">Skor SMA Maung (40:60)</div>
+                        <div class="font-display text-xl font-extrabold text-amber-950 mt-1">${formatScore(scores.scoreMaung)}</div>
+                    </div>
+                `;
+            }
+
+            const parentSummaryEl = document.getElementById('res-parent-summary');
+            if (parentSummaryEl) {
+                const topRecNames = recommendations.map(r => r.name).join(', ') || '-';
+                parentSummaryEl.innerHTML = `
+                    <strong>Ringkasan untuk Orang Tua &amp; Siswa:</strong> Dengan skor Reguler <strong>${formatScore(scores.scoreReguler)}</strong> dan skor Maung <strong>${formatScore(scores.scoreMaung)}</strong>, 4 rekomendasi SMAN utama berdasarkan pemetaan wilayah pilihan adalah <strong>${topRecNames}</strong>.
+                `;
+            }
+
+            const recGrid = document.getElementById('res-recommendations');
+            if (recGrid) {
+                recGrid.innerHTML = recommendations.map((item, idx) => {
+                    const sign = item.diff >= 0 ? '+' : '';
+                    const quotaText = item.type === 'MAUNG'
+                        ? 'SMA Maung (Bobot 40% Rapor + 60% TKA)'
+                        : `Prestasi: ${item.prestasiQuota || '-'} • Total SPMB: ${item.totalQuota || '-'}`;
+                    return `
+                        <div class="rounded-2xl bg-slate-50/90 border border-slate-200 p-4 space-y-2">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-700">Rekomendasi Utama #${idx + 1} • ${item.area}</span>
+                                    <h4 class="font-display text-base font-extrabold text-slate-900">${item.name}</h4>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-full border text-[10px] font-extrabold ${item.diff >= 0 ? 'bg-emerald-100 text-emerald-900 border-emerald-200' : 'bg-amber-100 text-amber-950 border-amber-200'}">
+                                    ${item.opportunityLabel}
+                                </span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 text-xs pt-1">
+                                <div class="bg-white rounded-xl p-2 border border-slate-100">
+                                    <span class="text-[10px] text-slate-500 block">Skor Anda</span>
+                                    <strong class="font-display text-slate-900">${formatScore(item.studentScore)}</strong>
+                                </div>
+                                <div class="bg-white rounded-xl p-2 border border-slate-100">
+                                    <span class="text-[10px] text-slate-500 block">Skor Minimal</span>
+                                    <strong class="font-display text-slate-900">${formatScore(item.passingScore)}</strong>
+                                </div>
+                                <div class="bg-white rounded-xl p-2 border border-slate-100">
+                                    <span class="text-[10px] text-slate-500 block">Selisih</span>
+                                    <strong class="font-display ${item.diff >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${sign}${formatScore(item.diff)}</strong>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-slate-500">${quotaText}</p>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const choicesGrid = document.getElementById('res-choices-grid');
+            if (choicesGrid) {
+                if (evaluatedChoices.length === 0) {
+                    choicesGrid.innerHTML = '<p class="text-xs text-slate-500 col-span-2">Belum ada SMAN pilihan yang dipilih pada Bagian A.</p>';
+                } else {
+                    choicesGrid.innerHTML = evaluatedChoices.map(item => {
+                        const sign = item.diff >= 0 ? '+' : '';
+                        const quotaText = item.school.type === 'MAUNG'
+                            ? 'Skema SMA Maung (40:60)'
+                            : `Kuota Prestasi: ${item.school.prestasiQuota || '-'} • Total SPMB: ${item.school.totalQuota || '-'}`;
+                        return `
+                            <div class="rounded-2xl bg-white border border-slate-200 p-4 space-y-2">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div>
+                                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-700">Pilihan ke-${item.order} • ${item.school.area}</span>
+                                        <h4 class="font-display text-base font-extrabold text-slate-900">${item.school.name}</h4>
+                                    </div>
+                                    <span class="px-2.5 py-1 rounded-full border text-[10px] font-extrabold ${item.badgeClass}">
+                                        ${item.label}
+                                    </span>
+                                </div>
+                                <div class="grid grid-cols-3 gap-2 text-xs pt-1">
+                                    <div class="bg-slate-50 rounded-xl p-2">
+                                        <span class="text-[10px] text-slate-500 block">Skor Anda</span>
+                                        <strong class="font-display text-slate-900">${formatScore(item.studentScore)}</strong>
+                                    </div>
+                                    <div class="bg-slate-50 rounded-xl p-2">
+                                        <span class="text-[10px] text-slate-500 block">Skor Minimal</span>
+                                        <strong class="font-display text-slate-900">${formatScore(item.school.passingScore)}</strong>
+                                    </div>
+                                    <div class="bg-slate-50 rounded-xl p-2">
+                                        <span class="text-[10px] text-slate-500 block">Selisih</span>
+                                        <strong class="font-display ${item.diff >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${sign}${formatScore(item.diff)}</strong>
+                                    </div>
+                                </div>
+                                <p class="text-[11px] text-slate-500">${quotaText}</p>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+        }
+
+        function openCertificateModal() {
+            if (!lastEvaluation) {
+                showNotice('Silakan hitung hasil evaluasi terlebih dahulu sebelum membuka sertifikat.', 'info');
+                return;
+            }
+            const certBody = document.getElementById('cert-body');
+            const modal = document.getElementById('certificate-modal');
+            if (!certBody || !modal) return;
+
+            const { student, scores, evaluatedChoices, recommendations, timestamp } = lastEvaluation;
+
+            const choicesRows = evaluatedChoices.length > 0
+                ? evaluatedChoices.map(c => {
+                    const sign = c.diff >= 0 ? '+' : '';
+                    return `
+                        <div class="cert-item-pad rounded-xl bg-white border border-amber-200/70 p-3 flex items-center justify-between gap-2 text-xs">
+                            <div>
+                                <div class="font-bold text-slate-900">${c.order}. ${c.school.name} <span class="text-slate-500 font-normal">(${c.school.area})</span></div>
+                                <div class="text-[11px] text-slate-500">Skor Anda: <strong>${formatScore(c.studentScore)}</strong> • Min: <strong>${formatScore(c.school.passingScore)}</strong> (${sign}${formatScore(c.diff)})</div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full border text-[10px] font-extrabold shrink-0 ${c.badgeClass}">${c.label}</span>
+                        </div>
+                    `;
+                }).join('')
+                : '<p class="text-xs text-slate-500">Tidak ada pilihan SMAN tercatat.</p>';
+
+            const recRows = recommendations.map((r, idx) => {
+                const sign = r.diff >= 0 ? '+' : '';
+                return `
+                    <div class="cert-item-pad rounded-xl bg-amber-50/60 border border-amber-300/60 p-3 flex items-center justify-between gap-2 text-xs">
+                        <div>
+                            <div class="font-bold text-rose-950">${idx + 1}. ${r.name} <span class="text-slate-600 font-normal">(${r.area})</span></div>
+                            <div class="text-[11px] text-slate-600">Skor Anda: <strong>${formatScore(r.studentScore)}</strong> • Min: <strong>${formatScore(r.passingScore)}</strong> (${sign}${formatScore(r.diff)})</div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full bg-white border border-amber-300 text-[10px] font-extrabold text-amber-900 shrink-0">${r.opportunityLabel}</span>
+                    </div>
+                `;
+            }).join('');
+
+            certBody.innerHTML = `
+                <div class="cert-card-pad rounded-2xl bg-white/90 border border-amber-300/70 p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div><span class="text-slate-500">Nama Peserta:</span> <strong class="text-slate-900 text-sm">${student.name}</strong></div>
+                    <div><span class="text-slate-500">Asal Sekolah:</span> <strong class="text-slate-900">${student.origin}</strong></div>
+                    <div><span class="text-slate-500">Kontak Siswa / Ortu:</span> <strong class="text-slate-900">${student.studentPhone} / ${student.parentPhone}</strong></div>
+                    <div><span class="text-slate-500">Tanggal Evaluasi:</span> <strong class="text-slate-900">${timestamp}</strong></div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                    <div class="cert-card-pad rounded-2xl bg-white border border-slate-200 p-3">
+                        <div class="text-[10px] font-bold text-slate-500">Total Rapor</div>
+                        <div class="cert-score-val font-display text-lg font-extrabold text-slate-900">${formatScore(scores.totalRapor)}</div>
+                    </div>
+                    <div class="cert-card-pad rounded-2xl bg-white border border-slate-200 p-3">
+                        <div class="text-[10px] font-bold text-slate-500">Total TKA</div>
+                        <div class="cert-score-val font-display text-lg font-extrabold text-slate-900">${formatScore(scores.totalTka)}</div>
+                    </div>
+                    <div class="cert-card-pad rounded-2xl bg-rose-50 border border-rose-200 p-3">
+                        <div class="text-[10px] font-bold text-rose-800">Skor Reguler (50:50)</div>
+                        <div class="cert-score-val font-display text-lg font-extrabold text-rose-950">${formatScore(scores.scoreReguler)}</div>
+                    </div>
+                    <div class="cert-card-pad rounded-2xl bg-amber-50 border border-amber-200 p-3">
+                        <div class="text-[10px] font-bold text-amber-800">Skor Maung (40:60)</div>
+                        <div class="cert-score-val font-display text-lg font-extrabold text-amber-950">${formatScore(scores.scoreMaung)}</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="space-y-2.5">
+                        <h4 class="font-display text-sm font-extrabold text-rose-950">4 Pilihan SMAN Tujuan</h4>
+                        <div class="cert-list-gap space-y-2">${choicesRows}</div>
+                    </div>
+                    <div class="space-y-2.5">
+                        <h4 class="font-display text-sm font-extrabold text-amber-900">4 Rekomendasi SMAN Utama</h4>
+                        <div class="cert-list-gap space-y-2">${recRows}</div>
+                    </div>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeCertificateModal() {
+            const modal = document.getElementById('certificate-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function triggerCertificatePrint() {
+            try {
+                window.print();
+            } catch (err) {
+                const certContent = document.getElementById('certificate-modal-content');
+                if (!certContent) return;
+                const printWin = window.open('', '_blank', 'width=900,height=700');
+                if (printWin) {
+                    printWin.document.write(`<!DOCTYPE html><html><head><title>Sertifikat SIMULASI SPMB</title></head><body>${certContent.innerHTML}</body></html>`);
+                    printWin.document.close();
+                    printWin.focus();
+                    printWin.print();
+                }
+            }
+        }
+
+        function resetQuizToStart() {
+            const form = document.getElementById('questionnaire-form');
+            if (form) form.reset();
+            lastEvaluation = null;
+            [1, 2, 3, 4].forEach(i => {
+                const searchInput = document.getElementById(`search-choice-${i}`);
+                if (searchInput) searchInput.value = '';
+                populateChoiceSelect(i, '');
+            });
+            updateLivePreview();
+            hideNotice();
+            goToStep(1);
+        }
+
+        // =====================================================================
+        // ADMIN PANEL, AUTHENTICATION & SINKRONISASI GOOGLE SHEET
+        // =====================================================================
+        function getStoredAdminPassword() {
+            try {
+                return localStorage.getItem(STORAGE_ADMIN_PASS_KEY) || DEFAULT_ADMIN_PASSWORD;
+            } catch (err) {
+                return DEFAULT_ADMIN_PASSWORD;
+            }
+        }
+
+        function syncAdminViewState() {
+            try {
+                const loginView = document.getElementById('admin-login-view');
+                const dashView = document.getElementById('admin-dashboard-view');
+                const badge = document.getElementById('admin-lock-badge');
+
+                if (isAdminUnlocked) {
+                    if (loginView) loginView.classList.add('hidden');
+                    if (dashView) dashView.classList.remove('hidden');
+                    if (badge) {
+                        badge.textContent = 'Terbuka';
+                        badge.className = 'px-1.5 py-0.5 rounded-md bg-emerald-700 text-[10px] text-white';
+                    }
+                    const sheetInput = document.getElementById('gsheet-url-input');
+                    const scriptInput = document.getElementById('apps-script-url-input');
+                    if (sheetInput && !sheetInput.value) {
+                        sheetInput.value = localStorage.getItem(STORAGE_SHEET_URL_KEY) || DEFAULT_SPREADSHEET_URL;
+                    }
+                    if (scriptInput && !scriptInput.value) {
+                        scriptInput.value = getStoredAppsScriptUrl();
+                    }
+                    renderAdminPanel();
+                } else {
+                    if (loginView) loginView.classList.remove('hidden');
+                    if (dashView) dashView.classList.add('hidden');
+                    if (badge) {
+                        badge.textContent = 'Terkunci';
+                        badge.className = 'px-1.5 py-0.5 rounded-md bg-rose-800/80 text-[10px] text-amber-100';
+                    }
+                }
+            } catch (err) {}
+        }
+
+        function openAdminModal() {
+            const modal = document.getElementById('admin-modal');
+            if (!modal) return;
+            const errEl = document.getElementById('admin-login-error');
+            if (errEl) {
+                errEl.textContent = '';
+                errEl.classList.add('hidden');
+            }
+            syncAdminViewState();
+            modal.classList.remove('hidden');
+        }
+
+        function closeAdminModal() {
+            const modal = document.getElementById('admin-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function toggleAdminPasswordVisibility() {
+            const input = document.getElementById('admin-password-input');
+            if (!input) return;
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        function submitAdminLogin(event) {
+            event.preventDefault();
+            const input = document.getElementById('admin-password-input');
+            const errEl = document.getElementById('admin-login-error');
+            const entered = String(input?.value || '').trim();
+            const expected = getStoredAdminPassword();
+
+            if (entered === expected) {
+                isAdminUnlocked = true;
+                if (input) input.value = '';
+                if (errEl) errEl.classList.add('hidden');
+                syncAdminViewState();
+            } else if (errEl) {
+                errEl.textContent = 'Kata sandi admin tidak sesuai. Periksa kembali clue kecamatan di Bandung Timur.';
+                errEl.classList.remove('hidden');
+            }
+        }
+
+        function resetAdminPasswordToDefault() {
+            try {
+                localStorage.setItem(STORAGE_ADMIN_PASS_KEY, DEFAULT_ADMIN_PASSWORD);
+            } catch (err) {}
+            const errEl = document.getElementById('admin-login-error');
+            if (errEl) {
+                errEl.textContent = 'Kata sandi admin telah dipulihkan ke sandi bawaan.';
+                errEl.classList.remove('hidden');
+            }
+        }
+
+        function lockAdminSession() {
+            isAdminUnlocked = false;
+            syncAdminViewState();
+        }
+
+        function inferSchoolArea(schoolName, fallbackArea = 'Kota Bandung') {
+            const clean = String(schoolName || '').toLowerCase();
+            if (/\b(sumedang|jatinangor|tanjungsari|cimanggung|cimalaka|situraja|tomo|conggeang|darmaraja|rancakalong|jatinunggal|buahdua)\b/.test(clean)) {
+                return 'Kab. Sumedang';
+            }
+            if (/\b(soreang|baleendah|margahayu|cileunyi|banjaran|ciparay|majalaya|rancaekek|bojongsoang|dayeuhkolot|katapang|margaasih|pangalengan|ciwidey|cicalengka|cikancung|kertasari|nagreg)\b/.test(clean)) {
+                return 'Kab. Bandung';
+            }
+            if (/\bbandung\b/.test(clean)) {
+                return 'Kota Bandung';
+            }
+            return fallbackArea;
+        }
+
+        function detectSchoolTypeClient(schoolName) {
+            const clean = String(schoolName || '').trim();
+            if (/\bsma(?:n|\s*negeri)?\s*3\s*bandung\b/i.test(clean) || /\bsma(?:n|\s*negeri)?\s*5\s*bandung\b/i.test(clean)) {
+                return 'MAUNG';
+            }
+            return 'REGULER';
+        }
+
+        function applyParsedRowsToSheet1(rows) {
+            if (!Array.isArray(rows) || rows.length === 0) {
+                return { updatedCount: 0, totalCount: smanDatabase.length };
+            }
+
+            const existingByKey = new Map();
+            smanDatabase.forEach(s => existingByKey.set(normalizeSchoolKey(s.name), s));
+
+            const mergedList = [];
+            const seenKeys = new Set();
+            let updatedCount = 0;
+
+            rows.forEach((row, idx) => {
+                const name = String(row.name || '').trim();
+                if (!name) return;
+                const key = normalizeSchoolKey(name);
+                if (!key || seenKeys.has(key)) return;
+                seenKeys.add(key);
+
+                const existing = existingByKey.get(key);
+                const parsedScore = parseNumberFlexible(row.passingScore ?? row.minScore ?? row.score);
+                const passingScore = Number.isFinite(parsedScore)
+                    ? Number(parsedScore.toFixed(2))
+                    : (existing ? existing.passingScore : 0);
+
+                const area = row.area || (existing ? existing.area : inferSchoolArea(name));
+                const type = detectSchoolTypeClient(name);
+                const prestasiQuota = row.prestasiQuota !== undefined && row.prestasiQuota !== ''
+                    ? String(row.prestasiQuota)
+                    : (existing ? existing.prestasiQuota : '-');
+                const totalQuota = row.totalQuota !== undefined && row.totalQuota !== ''
+                    ? String(row.totalQuota)
+                    : (existing ? existing.totalQuota : '-');
+
+                mergedList.push({
+                    id: existing ? existing.id : `${key}-${idx}`,
+                    name,
+                    area,
+                    type,
+                    passingScore,
+                    prestasiQuota,
+                    totalQuota
+                });
+                updatedCount++;
+            });
+
+            if (mergedList.length > 0) {
+                saveSmanDatabase(mergedList);
+                refreshAllSchoolSelects();
+                renderAdminPanel();
+                if (lastEvaluation) {
+                    const scores = lastEvaluation.scores;
+                    const evaluatedChoices = lastEvaluation.evaluatedChoices.map(c => {
+                        const freshSchool = smanDatabase.find(s => s.id === c.school.id || normalizeSchoolKey(s.name) === normalizeSchoolKey(c.school.name)) || c.school;
+                        const studentScore = getStudentScoreForSchool(freshSchool, scores);
+                        const opp = classifyOpportunity(studentScore, freshSchool.passingScore);
+                        return { ...c, school: freshSchool, studentScore, ...opp };
+                    });
+                    const selectedSchools = evaluatedChoices.map(c => c.school);
+                    lastEvaluation = {
+                        ...lastEvaluation,
+                        evaluatedChoices,
+                        recommendations: buildRecommendedSchools(selectedSchools, scores)
+                    };
+                    if (currentStep === 3) renderResultSection();
+                }
+            }
+
+            return { updatedCount, totalCount: mergedList.length };
+        }
+
+        function fetchFromAppsScriptJsonp(endpoint, scope = 'all') {
+            return new Promise((resolve, reject) => {
+                try {
+                    const cbName = 'spmb_jsonp_cb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+                    const script = document.createElement('script');
+                    const sep = endpoint.includes('?') ? '&' : '?';
+                    script.src = `${endpoint}${sep}scope=${encodeURIComponent(scope)}&callback=${cbName}&_t=${Date.now()}`;
+
+                    const cleanup = () => {
+                        try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+                        if (script.parentNode) script.parentNode.removeChild(script);
+                    };
+
+                    const timer = setTimeout(() => {
+                        cleanup();
+                        reject(new Error('Waktu habis saat memuat data dari Apps Script.'));
+                    }, 10000);
+
+                    window[cbName] = function(data) {
+                        clearTimeout(timer);
+                        cleanup();
+                        resolve(data);
+                    };
+
+                    script.onerror = function() {
+                        clearTimeout(timer);
+                        cleanup();
+                        reject(new Error('Gagal memuat skrip JSONP dari Apps Script.'));
+                    };
+
+                    document.body.appendChild(script);
+                } catch (err) {
+                    reject(err);
+                }
+            });
+        }
+
+        async function syncFromGoogleSheet() {
+            const statusEl = document.getElementById('gsheet-sync-status');
+            const btnEl = document.getElementById('sync-gsheet-btn');
+            try {
+                const endpoint = String(document.getElementById('apps-script-url-input')?.value || getStoredAppsScriptUrl()).trim();
+                if (!endpoint) {
+                    if (statusEl) statusEl.textContent = 'URL Apps Script belum diisi.';
+                    return;
+                }
+                saveAppsScriptUrl(endpoint);
+                if (btnEl) btnEl.disabled = true;
+                if (statusEl) statusEl.textContent = 'Menyinkronkan Sheet 1 & Rekap Siswa SPMB...';
+
+                const response = await fetchFromAppsScriptJsonp(endpoint, 'all');
+                if (!response || response.ok === false) {
+                    throw new Error(response?.error || 'Respons Apps Script tidak valid.');
+                }
+
+                let schoolMsg = '';
+                if (Array.isArray(response.schools) && response.schools.length > 0) {
+                    const res1 = applyParsedRowsToSheet1(response.schools);
+                    schoolMsg = `Sheet 1: ${res1.totalCount} SMAN`;
+                }
+
+                let studentMsg = '';
+                if (Array.isArray(response.students)) {
+                    const normalizedStudents = response.students.map((st, i) => ({
+                        id: st.id || `gs-std-${i}-${Date.now()}`,
+                        name: String(st.name || '').trim(),
+                        origin: String(st.origin || '-').trim(),
+                        studentPhone: String(st.studentPhone || '-').trim(),
+                        parentPhone: String(st.parentPhone || '-').trim(),
+                        choice1: String(st.choice1 || '-').trim(),
+                        choice2: String(st.choice2 || '-').trim(),
+                        choice3: String(st.choice3 || '-').trim(),
+                        choice4: String(st.choice4 || '-').trim(),
+                        raporS1: parseNumberFlexible(st.raporS1) || 0,
+                        raporS2: parseNumberFlexible(st.raporS2) || 0,
+                        raporS3: parseNumberFlexible(st.raporS3) || 0,
+                        raporS4: parseNumberFlexible(st.raporS4) || 0,
+                        raporS5: parseNumberFlexible(st.raporS5) || 0,
+                        totalRapor: parseNumberFlexible(st.totalRapor) || 0,
+                        tkaIndo: parseNumberFlexible(st.tkaIndo) || 0,
+                        tkaMath: parseNumberFlexible(st.tkaMath) || 0,
+                        totalTka: parseNumberFlexible(st.totalTka) || 0,
+                        scoreReguler: parseNumberFlexible(st.scoreReguler) || 0,
+                        scoreMaung: parseNumberFlexible(st.scoreMaung) || 0,
+                        recommendation: String(st.recommendation || '-').trim(),
+                        timestamp: String(st.timestamp || '').trim()
+                    })).filter(s => s.name);
+
+                    if (normalizedStudents.length > 0) {
+                        saveStudentDatabase(normalizedStudents);
+                        renderAdminPanel();
+                    }
+                    studentMsg = `Rekap Siswa SPMB: ${normalizedStudents.length} siswa`;
+                }
+
+                const summary = [schoolMsg, studentMsg].filter(Boolean).join(' • ') || 'Sinkronisasi selesai.';
+                if (statusEl) statusEl.textContent = `Berhasil (${summary})`;
+            } catch (err) {
+                if (statusEl) statusEl.textContent = `Sinkronisasi tertunda: ${err && err.message ? err.message : 'Gagal terhubung'}`;
+            } finally {
+                if (btnEl) btnEl.disabled = false;
+            }
+        }
+
+        function restoreDefaultSchools() {
+            saveSmanDatabase(INITIAL_SMAN_DATA);
+            refreshAllSchoolSelects();
+            renderAdminPanel();
+            const statusEl = document.getElementById('gsheet-sync-status');
+            if (statusEl) statusEl.textContent = `Dipulihkan ke ${smanDatabase.length} SMAN bawaan.`;
+        }
+
+        function handleAreaFilterChange() {
+            try {
+                refreshAllSchoolSelects();
+                updateLivePreview();
+            } catch (err) {}
+        }
+
+        function populateChoiceSelect(choiceIdx, searchQuery = '') {
+            const selectEl = document.getElementById(`choice-${choiceIdx}`);
+            if (!selectEl) return;
+            const prevVal = selectEl.value;
+            const areaFilter = String(document.getElementById('area-filter')?.value || 'ALL');
+            const rawQ = String(searchQuery || '').trim().toLowerCase();
+            const normQ = normalizeSchoolKey(rawQ);
+            const tokens = rawQ.split(/\s+/).filter(Boolean);
+
+            const filtered = smanDatabase.filter(s => {
+                const matchArea = areaFilter === 'ALL' || s.area === areaFilter;
+                if (!matchArea) return false;
+                if (!rawQ) return true;
+
+                const nameLower = s.name.toLowerCase();
+                const areaLower = s.area.toLowerCase();
+                const normName = normalizeSchoolKey(s.name);
+                const matchesTokens = tokens.every(tok => nameLower.includes(tok) || areaLower.includes(tok));
+                const matchesCompact = normQ && normName.includes(normQ);
+                return matchesTokens || matchesCompact;
+            });
+
+            selectEl.innerHTML = `<option value="">-- Pilih SMAN ke-${choiceIdx} (${filtered.length} tersedia) --</option>` + filtered.map(s => {
+                const tag = s.type === 'MAUNG' ? ' [MAUNG 40:60]' : ' [REGULER 50:50]';
+                return `<option value="${s.id}">${s.name} (${s.area})${tag} — Min ${formatScore(s.passingScore)}</option>`;
+            }).join('');
+
+            if (prevVal && filtered.some(s => s.id === prevVal)) {
+                selectEl.value = prevVal;
+            } else if (rawQ && filtered.length === 1) {
+                selectEl.value = filtered[0].id;
+            } else if (rawQ && filtered.length > 1) {
+                const exactMatch = filtered.find(s =>
+                    s.name.toLowerCase() === rawQ ||
+                    (normQ && normalizeSchoolKey(s.name) === normQ)
+                );
+                if (exactMatch) {
+                    selectEl.value = exactMatch.id;
+                }
+            }
+        }
+
+        function filterChoiceSelect(choiceIdx, queryValue) {
+            populateChoiceSelect(choiceIdx, queryValue);
+            updateLivePreview();
+        }
+
+        function refreshAllSchoolSelects() {
+            for (let i = 1; i <= 4; i++) {
+                const q = document.getElementById(`search-choice-${i}`)?.value || '';
+                populateChoiceSelect(i, q);
+            }
+        }
+
+        function updateSchoolPassingScore(schoolId, newScoreRaw) {
+            const parsed = parseNumberFlexible(newScoreRaw);
+            if (!Number.isFinite(parsed)) return;
+            const updated = smanDatabase.map(s => s.id === schoolId ? { ...s, passingScore: Number(parsed.toFixed(2)) } : s);
+            saveSmanDatabase(updated);
+            refreshAllSchoolSelects();
+            updateLivePreview();
+        }
+
+        function deleteSchoolById(schoolId) {
+            const filtered = smanDatabase.filter(s => s.id !== schoolId);
+            saveSmanDatabase(filtered);
+            refreshAllSchoolSelects();
+            renderAdminPanel();
+            updateLivePreview();
+        }
+
+        function parseDelimitedText(rawText) {
+            const lines = String(rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            return lines.map(line => line.split(/\t|;/).map(cell => cell.trim()));
+        }
+
+        function applyPastedSheet1() {
+            const textarea = document.getElementById('paste-sheet1-input');
+            const statusEl = document.getElementById('paste-sheet1-status');
+            try {
+                const rows = parseDelimitedText(textarea?.value || '');
+                const parsed = rows.map(cols => ({
+                    name: cols[0] || '',
+                    passingScore: cols[1] || 0,
+                    prestasiQuota: cols[2] || '-',
+                    totalQuota: cols[3] || '-'
+                })).filter(r => r.name && !/^(nama\s*sekolah|sekolah|no\.?)$/i.test(r.name));
+
+                const res = applyParsedRowsToSheet1(parsed);
+                if (statusEl) {
+                    statusEl.textContent = `Diterapkan: ${res.updatedCount} baris (${res.totalCount} SMAN aktif).`;
+                }
+            } catch (err) {
+                if (statusEl) statusEl.textContent = 'Format data Sheet 1 belum sesuai.';
+            }
+        }
+
+        function applyPastedSheet2() {
+            const textarea = document.getElementById('paste-sheet2-input');
+            const statusEl = document.getElementById('paste-sheet2-status');
+            try {
+                const rows = parseDelimitedText(textarea?.value || '');
+                const imported = rows.map((cols, idx) => ({
+                    id: 'imp-std-' + Date.now() + '-' + idx,
+                    name: cols[0] || '',
+                    origin: cols[1] || '-',
+                    studentPhone: cols[2] || '-',
+                    parentPhone: cols[3] || '-',
+                    scoreReguler: parseNumberFlexible(cols[4]) || 0,
+                    scoreMaung: parseNumberFlexible(cols[5]) || 0,
+                    recommendation: cols[6] || '-',
+                    timestamp: cols[7] || new Date().toLocaleString('id-ID')
+                })).filter(s => s.name && !/^nama(\s*siswa)?$/i.test(s.name));
+
+                if (imported.length > 0) {
+                    saveStudentDatabase([...imported, ...studentDatabase]);
+                    renderAdminPanel();
+                }
+                if (statusEl) statusEl.textContent = `${imported.length} data siswa diimpor.`;
+            } catch (err) {
+                if (statusEl) statusEl.textContent = 'Gagal mengimpor data siswa.';
+            }
+        }
+
+        function formatStudentsTsv() {
+            const header = [
+                'Nama Siswa', 'Asal SMP', 'HP Siswa', 'HP Ortu',
+                'Tujuan SMAN 1', 'Tujuan SMAN 2', 'Tujuan SMAN 3', 'Tujuan SMAN 4',
+                'Rapor Sem 1', 'Rapor Sem 2', 'Rapor Sem 3', 'Rapor Sem 4', 'Rapor Sem 5', 'Total Rapor',
+                'TKA B. Indo', 'TKA Matematika', 'Total TKA',
+                'Skor Reguler', 'Skor Maung', 'Rekomendasi Utama', 'Waktu'
+            ].join('\t');
+            const body = studentDatabase.map(s => [
+                s.name, s.origin, s.studentPhone, s.parentPhone,
+                s.choice1 || '-', s.choice2 || '-', s.choice3 || '-', s.choice4 || '-',
+                s.raporS1 ?? 0, s.raporS2 ?? 0, s.raporS3 ?? 0, s.raporS4 ?? 0, s.raporS5 ?? 0, formatScore(s.totalRapor),
+                s.tkaIndo ?? 0, s.tkaMath ?? 0, formatScore(s.totalTka),
+                formatScore(s.scoreReguler), formatScore(s.scoreMaung), s.recommendation, s.timestamp || ''
+            ].join('\t'));
+            return [header, ...body].join('\n');
+        }
+
+        function copyStudentsForSheet2() {
+            const statusEl = document.getElementById('paste-sheet2-status');
+            const tsv = formatStudentsTsv();
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(tsv).then(() => {
+                    if (statusEl) statusEl.textContent = 'Data siswa disalin (format Tab/TSV).';
+                }).catch(() => {
+                    if (statusEl) statusEl.textContent = 'Salin manual dari kotak teks.';
+                });
+            }
+        }
+
+        function exportStudentsCsv() {
+            const statusEl = document.getElementById('paste-sheet2-status');
+            const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+            const header = [
+                'Nama Siswa', 'Asal SMP', 'HP Siswa', 'HP Ortu',
+                'Tujuan SMAN 1', 'Tujuan SMAN 2', 'Tujuan SMAN 3', 'Tujuan SMAN 4',
+                'Rapor Sem 1', 'Rapor Sem 2', 'Rapor Sem 3', 'Rapor Sem 4', 'Rapor Sem 5', 'Total Rapor',
+                'TKA B. Indo', 'TKA Matematika', 'Total TKA',
+                'Skor Reguler', 'Skor Maung', 'Rekomendasi Utama', 'Waktu'
+            ].map(esc).join(',');
+            const lines = studentDatabase.map(s => [
+                s.name, s.origin, s.studentPhone, s.parentPhone,
+                s.choice1 || '-', s.choice2 || '-', s.choice3 || '-', s.choice4 || '-',
+                s.raporS1 ?? 0, s.raporS2 ?? 0, s.raporS3 ?? 0, s.raporS4 ?? 0, s.raporS5 ?? 0, s.totalRapor ?? 0,
+                s.tkaIndo ?? 0, s.tkaMath ?? 0, s.totalTka ?? 0,
+                s.scoreReguler, s.scoreMaung, s.recommendation, s.timestamp || ''
+            ].map(esc).join(','));
+            const blob = new Blob([[header, ...lines].join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'simulasi-spmb-data-siswa.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            if (statusEl) statusEl.textContent = 'CSV berhasil diunduh.';
+        }
+
+        function deleteStudentById(studentId) {
+            saveStudentDatabase(studentDatabase.filter(s => s.id !== studentId));
+            renderAdminPanel();
+        }
+
+        function clearAllStudents() {
+            saveStudentDatabase([]);
+            renderAdminPanel();
+        }
+
+        function renderAdminPanel() {
+            try {
+                const schoolGrid = document.getElementById('admin-school-grid');
+                const areaFilter = String(document.getElementById('admin-area-filter')?.value || 'ALL');
+                const schoolQuery = String(document.getElementById('admin-school-search')?.value || '').trim().toLowerCase();
+
+                if (schoolGrid) {
+                    const filteredSchools = smanDatabase.filter(s => {
+                        const matchArea = areaFilter === 'ALL' || s.area === areaFilter;
+                        const matchQ = !schoolQuery || s.name.toLowerCase().includes(schoolQuery);
+                        return matchArea && matchQ;
+                    });
+
+                    schoolGrid.innerHTML = filteredSchools.map(s => `
+                        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="font-bold text-xs text-slate-900 truncate">${s.name}</div>
+                                <div class="text-[10px] text-slate-500">${s.area} • ${s.type === 'MAUNG' ? 'Maung (40:60)' : 'Reguler (50:50)'}</div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <input type="number" step="0.01" value="${s.passingScore}" onchange="updateSchoolPassingScore('${s.id}', this.value)" class="w-24 px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold text-right outline-none">
+                                <button type="button" onclick="deleteSchoolById('${s.id}')" title="Hapus sekolah" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold">✕</button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+
+                const studentCountEl = document.getElementById('admin-student-count');
+                const studentQuery = String(document.getElementById('admin-student-search')?.value || '').trim().toLowerCase();
+                const tbody = document.getElementById('admin-student-tbody');
+
+                const filteredStudents = studentDatabase.filter(st => {
+                    if (!studentQuery) return true;
+                    return [st.name, st.origin, st.studentPhone, st.parentPhone, st.recommendation]
+                        .some(val => String(val || '').toLowerCase().includes(studentQuery));
+                });
+
+                if (studentCountEl) {
+                    studentCountEl.textContent = `${filteredStudents.length} dari ${studentDatabase.length} data siswa ditampilkan`;
+                }
+
+                if (tbody) {
+                    if (filteredStudents.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="8" class="p-4 text-center text-slate-500">Belum ada data siswa tersimpan.</td></tr>';
+                    } else {
+                        tbody.innerHTML = filteredStudents.map(st => {
+                            const s1 = parseNumberFlexible(st.raporS1) || 0;
+                            const s2 = parseNumberFlexible(st.raporS2) || 0;
+                            const s3 = parseNumberFlexible(st.raporS3) || 0;
+                            const s4 = parseNumberFlexible(st.raporS4) || 0;
+                            const s5 = parseNumberFlexible(st.raporS5) || 0;
+                            const rawTotalRapor = parseNumberFlexible(st.totalRapor);
+                            const totalRaporVal = Number.isFinite(rawTotalRapor)
+                                ? rawTotalRapor
+                                : Number((s1 + s2 + s3 + s4 + s5).toFixed(2));
+
+                            const tkaIndoVal = parseNumberFlexible(st.tkaIndo) || 0;
+                            const tkaMathVal = parseNumberFlexible(st.tkaMath) || 0;
+                            const rawTotalTka = parseNumberFlexible(st.totalTka);
+                            const totalTkaVal = Number.isFinite(rawTotalTka)
+                                ? rawTotalTka
+                                : Number((tkaIndoVal + tkaMathVal).toFixed(2));
+
+                            const perSemesterText = [s1, s2, s3, s4, s5].map(v => formatScore(v)).join(' • ');
+
+                            return `
+                            <tr class="hover:bg-slate-50/80">
+                                <td class="p-3">
+                                    <div class="font-bold text-slate-900">${st.name}</div>
+                                    <div class="text-[11px] text-slate-500">${st.origin}</div>
+                                    <div class="text-[10px] text-rose-800 mt-0.5">Tujuan: ${[st.choice1, st.choice2, st.choice3, st.choice4].filter(x => x && x !== '-').join(', ') || '-'}</div>
+                                </td>
+                                <td class="p-3 text-[11px] text-slate-700">
+                                    <div>Siswa: ${st.studentPhone}</div>
+                                    <div>Ortu: ${st.parentPhone}</div>
+                                </td>
+                                <td class="p-3 text-[11px] text-slate-700 whitespace-nowrap">
+                                    <div class="font-bold text-slate-900">Total: ${formatScore(totalRaporVal)}</div>
+                                    <div class="text-[10px] text-slate-500 mt-0.5">S1–S5: ${perSemesterText}</div>
+                                </td>
+                                <td class="p-3 text-[11px] text-slate-700 whitespace-nowrap">
+                                    <div class="font-bold text-slate-900">Total: ${formatScore(totalTkaVal)}</div>
+                                    <div class="text-[10px] text-slate-500 mt-0.5">Indo: ${formatScore(tkaIndoVal)} • Mat: ${formatScore(tkaMathVal)}</div>
+                                </td>
+                                <td class="p-3 font-bold text-rose-900 whitespace-nowrap">${formatScore(st.scoreReguler)}</td>
+                                <td class="p-3 font-bold text-amber-900 whitespace-nowrap">${formatScore(st.scoreMaung)}</td>
+                                <td class="p-3 text-[11px] text-slate-700 max-w-xs">${st.recommendation}</td>
+                                <td class="p-3 text-right">
+                                    <button type="button" onclick="deleteStudentById('${st.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold">Hapus</button>
+                                </td>
+                            </tr>
+                        `;
+                        }).join('');
+                    }
+                }
+            } catch (err) {}
+        }
+
+        // =====================================================================
+        // INISIALISASI APLIKASI
+        // =====================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            updateSchoolCountLabels();
+            refreshAllSchoolSelects();
+            updateLivePreview();
+            goToStep(1);
+            syncFromGoogleSheet();
+        });
+    </script>
+</body>
+</html>
